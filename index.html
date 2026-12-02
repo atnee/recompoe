@@ -206,6 +206,7 @@ tr.done .ck{background:var(--acc);color:#fff}
 .spk svg{width:100%;height:44px;display:block;margin:8px 0 6px}
 .spk .val{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--mut)}.spk .val strong{font:700 24px/1 "Barlow Condensed",sans-serif;color:var(--ink)}
 .up{color:var(--acc)}.dn{color:var(--fat)}
+.exspk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--s2);border-radius:12px;padding:6px 12px;margin-top:8px}.exspk svg{width:100%;height:36px;display:block}.exspk span{text-align:right;white-space:nowrap}.exspk b{display:block;font-size:14px}.exspk small{font-size:12px;color:var(--mut)}
 .modal{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
 @media(min-width:701px){.modal{align-items:center}}
 .mbox{background:var(--s1);width:min(560px,100%);max-height:88vh;overflow:auto;border-radius:22px 22px 0 0;padding:20px}
@@ -327,6 +328,14 @@ tr.done .ck{background:var(--acc);color:#fff}
   <p class="mut" id="eLede"></p>
   <div id="evoAll">
     <div class="kpis" id="eKpis"></div>
+    <div id="prog" style="margin-bottom:clamp(28px,4vw,48px)">
+      <h2>Progressão de carga</h2>
+      <p class="mut sm">Quanto cada exercício evoluiu desde a primeira sessão registrada, em porcentagem, para dar para comparar supino com agachamento na mesma escala. Toque num cartão para abrir o gráfico detalhado do exercício.</p>
+      <div class="chips" id="pgM" role="group" aria-label="Métrica da progressão"></div>
+      <div class="chips" id="pgG" role="group" aria-label="Grupo muscular"></div>
+      <div class="card"><div class="fig" style="min-height:320px"><svg id="pgChart" role="img" aria-label="Progressão percentual dos exercícios"></svg></div><div class="legend" id="pgLeg"></div></div>
+      <div class="sparks" id="sparks"></div>
+    </div>
     <div class="grid2">
       <div class="card">
         <h3>Progresso por exercício</h3>
@@ -354,14 +363,6 @@ tr.done .ck{background:var(--acc);color:#fff}
         <div id="recMap" class="recmap"></div>
         <details><summary class="sm">Ver por grupo</summary><div class="rec" id="rec"></div></details>
       </div>
-    </div>
-    <div class="sec" id="prog">
-      <h2>Progressão de carga</h2>
-      <p class="mut sm">Quanto cada exercício evoluiu desde a primeira sessão registrada, em porcentagem, para dar para comparar supino com agachamento na mesma escala. Toque num cartão para abrir o gráfico detalhado do exercício.</p>
-      <div class="chips" id="pgM" role="group" aria-label="Métrica da progressão"></div>
-      <div class="chips" id="pgG" role="group" aria-label="Grupo muscular"></div>
-      <div class="card"><div class="fig" style="min-height:320px"><svg id="pgChart" role="img" aria-label="Progressão percentual dos exercícios"></svg></div><div class="legend" id="pgLeg"></div></div>
-      <div class="sparks" id="sparks"></div>
     </div>
     <div class="sec">
       <h2>Histórico de treinos</h2>
@@ -775,8 +776,10 @@ function renderTrain(){const d=draft();$('#startView').classList.toggle('hide',!
     return}
   $('#sName').textContent=d.routine||'Treino livre';const rr=d.rid&&routines().find(x=>x.id===d.rid);$('#sSync').innerHTML=rr&&d.sig&&sigOf(rr)!==d.sig?`<div class="instb"><div><b>A ficha ${esc(rr.name.split(' · ')[0])} mudou</b><span>Trazer as mudanças para este treino? As séries já marcadas ficam.</span></div><button class="pri" data-sync="1">Atualizar</button></div>`:'';renderStats();tick();$('#sBody').innerHTML=d.ex.length?bodyFor(d.ex.map(e=>({n:e.n,sets:e.sets.length})),130):'';
   $('#sess').innerHTML=d.ex.map((e,i)=>{const prev=lastSets(e.n),c=cardio(e.n),b=best(e.n);
+    const hh=c?[]:exHist(e.n),hv=hh.map(x=>x.max);
     return `<div class="ex" data-i="${i}"><div class="exh"><div><h3>${esc(e.n)}</h3><span class="mut">${esc(groupOf(e.n))}${e.target?' · alvo '+esc(e.target)+' reps':''}${!c?` · descanso ${e.rest}s`:''}${b.kg?` · recorde ${fk(b.kg)} kg`:''}</span></div>
       <div style="display:flex;gap:6px">${i>0?`<button class="ghost sn" data-a="up" aria-label="Subir">↑</button>`:''}<button class="ghost sn dang" data-a="rmex" aria-label="Remover exercício">✕</button></div></div>
+      ${hv.length>=2?`<div class="exspk" title="Carga máxima nas últimas sessões">${spark(hv.slice(-12),hv[hv.length-1]>=hv[0]?'#3d8bff':'#ff7a3d')}<span><b>${fk(hv[0])} → ${fk(hv[hv.length-1])} kg</b><small>${hv.length} sessões · ${(hv[hv.length-1]/hv[0]-1)>=0?'+':''}${f((hv[hv.length-1]/hv[0]-1)*100,0)}%</small></span></div>`:hv.length===1?`<p class="sm mut" style="margin:6px 0 0">1 sessão registrada: ${fk(hv[0])} kg. O gráfico aparece a partir da segunda.</p>`:''}
       <table class="sets"><thead><tr><th>Série</th><th>Anterior</th><th>${c?'km':'kg'}</th><th>${c?'min':'Reps'}</th><th><span class="sr" aria-label="Feita">✓</span></th></tr></thead><tbody>
       ${(()=>{let k=0;return e.sets.map((s,j)=>{const lab=s.t==='W'?'W':s.t==='F'?'F':s.t==='D'?'D':String(++k);const p=prev&&prev[j];
         return `<tr class="${s.done?'done':''}" data-j="${j}"><td><button class="sn ${s.t}" data-a="type" title="Tocar para mudar: normal, aquecimento (W), falha (F), drop (D)">${lab}</button></td>
