@@ -464,7 +464,7 @@ tr.done .ck{background:var(--acc);color:#fff}
   </div>
 </section>
 </main>
-<footer class="foot"><div class="wrap">Desenvolvido por Ayrton Nascimento · <span id="ano">2026</span> · versão <span id="ver">2026.12.02b</span><br><span style="font-size:12px">Seus dados ficam só neste aparelho. O app não substitui orientação de médico, nutricionista ou educador físico.</span></div></footer>
+<footer class="foot"><div class="wrap">Desenvolvido por Ayrton Nascimento · <span id="ano">2026</span> · versão <span id="ver">2026.12.02c</span><br><span style="font-size:12px">Seus dados ficam só neste aparelho. O app não substitui orientação de médico, nutricionista ou educador físico.</span></div></footer>
 
 <div id="restbar" class="restbar hide" role="timer" aria-live="polite">
   <svg class="rring" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="none" stroke="#3a3b41" stroke-width="5"/><circle id="restArc" cx="24" cy="24" r="20" fill="none" stroke="#3d8bff" stroke-width="5" stroke-linecap="round" stroke-dasharray="125.7" stroke-dashoffset="0" transform="rotate(-90 24 24)"/></svg>
@@ -779,7 +779,11 @@ function startWorkout(rid,force){const r=rid?routines().find(x=>x.id===rid):null
   st.drafts[ME]={id:uid(),start:Date.now(),routine:r?.name||null,rid:r?.id||null,sig:r?sigOf(r):null,ex:r?r.ex.map(fromRoutine):[]};
   editR=null;save();if(location.hash!=='#treinar')location.hash='treinar';else renderAll();if(!r)openPicker(addExToDraft)}
 /* leva para o treino em andamento as mudanças feitas na ficha, sem perder séries já marcadas */
-function syncDraft(){const d=draft(),r=d&&routines().find(x=>x.id===d.rid);if(!r)return;
+const letterOf=n=>String(n||'').split(' · ')[0].trim();
+function draftRoutine(d){if(!d||!d.routine&&!d.rid)return null;return routines().find(x=>x.id===d.rid)||routines().find(x=>letterOf(x.name)===letterOf(d.routine))||null}
+function draftHasWork(d){return d.ex.some(e=>e.sets.some(s=>s.done||s.st))}
+function syncDraft(){const d=draft(),r=draftRoutine(d);if(!r)return;
+  if(r.id!==d.rid){d.ex.forEach(x=>{if(!x.sets.some(s=>s.done||s.st))x.fromR=1});d.rid=r.id}
   const keep=d.ex.slice(),out=[];
   r.ex.forEach(e=>{const i=keep.findIndex(x=>x.n===e.n);if(i<0){out.push(fromRoutine(e));return}const x=keep.splice(i,1)[0];
     x.target=e.reps;x.rest=+e.rest||x.rest;x.fromR=1;const want=Math.min(Math.max(+e.sets||3,1),10);
@@ -796,7 +800,7 @@ function renderTrain(){const d=draft();$('#startView').classList.toggle('hide',!
     $('#tLede').textContent=(nx&&nx.name.includes(' · ')?nx.name.split(' · ').slice(1).join(' · ')+'. ':'')+(days==null?'Nenhum treino registrado ainda. Escolha uma ficha ou comece um treino livre.':days===0?'Você já treinou hoje. Boa!':`Último treino há ${days} dia${days>1?'s':''}.`);
     $('#startList').innerHTML=R.map(r=>`<div class="card rcard ${r.id===next?'next':''}"><div class="bm sm2">${bodyFor(r.ex,120)}</div><div style="flex:1"><h3>${esc(r.name)} ${r.id===next?'<span class="pill">próximo</span>':''}</h3><div class="mg" style="margin:8px 0 0">${chipsG(r.ex)}</div><p class="mut sm" style="margin:.4em 0 0">${r.ex.length} exercícios</p></div><button class="pri" data-start="${r.id}">Iniciar</button></div>`).join('')||`<div class="card"><p class="mut" style="margin:0">Sem fichas ainda. Escolha um modelo pronto na aba Fichas (AB, ABC, ABCD ou ABCDE).</p></div>`;
     return}
-  $('#sName').textContent=d.routine||'Treino livre';$('#sHint').textContent=d.t0?'':'O tempo começa quando você começar a primeira série.';setTimeout(ctlTick,0);const rr=d.rid&&routines().find(x=>x.id===d.rid);$('#sSync').innerHTML=rr&&d.sig&&sigOf(rr)!==d.sig?`<div class="instb"><div><b>A ficha ${esc(rr.name.split(' · ')[0])} mudou</b><span>Trazer as mudanças para este treino? As séries já marcadas ficam.</span></div><button class="pri" data-sync="1">Atualizar</button></div>`:'';renderStats();tick();$('#sBody').innerHTML=d.ex.length?bodyFor(d.ex.map(e=>({n:e.n,sets:e.sets.length})),130):'';
+  $('#sName').textContent=d.routine||'Treino livre';$('#sHint').textContent=d.t0?'':'O tempo começa quando você começar a primeira série.';setTimeout(ctlTick,0);const rr=draftRoutine(d);const swapped=rr&&rr.id!==d.rid;$('#sSync').innerHTML=rr&&(swapped||(d.sig&&sigOf(rr)!==d.sig))?`<div class="instb"><div><b>${swapped?`Este treino é da ficha antiga`:`A ficha ${esc(letterOf(rr.name))} mudou`}</b><span>${swapped?`Trocar para a ficha atual, ${esc(rr.name)}? As séries já feitas ficam.`:'Trazer as mudanças para este treino? As séries já feitas ficam.'}</span></div><button class="pri" data-sync="1">${swapped?'Trocar':'Atualizar'}</button></div>`:(d.rid&&!rr&&!routines().some(x=>x.id===d.rid)?`<div class="instb"><div><b>A ficha deste treino foi apagada</b><span>Você pode terminar este treino normalmente ou descartá-lo.</span></div></div>`:'');renderStats();tick();$('#sBody').innerHTML=d.ex.length?bodyFor(d.ex.map(e=>({n:e.n,sets:e.sets.length})),130):'';
   $('#sess').innerHTML=d.ex.map((e,i)=>{const prev=lastSets(e.n),c=cardio(e.n),b=best(e.n);
     const hh=c?[]:exHist(e.n),hv=hh.map(x=>x.max);
     return `<div class="ex" data-i="${i}"><div class="exh"><div><h3>${esc(e.n)}</h3><span class="mut">${esc(groupOf(e.n))}${e.target?' · alvo '+esc(e.target)+' reps':''}${b.kg?` · recorde ${fk(b.kg)} kg`:''}</span></div>
@@ -1113,8 +1117,9 @@ function renderPresets(){
     <p class="sm mut" style="margin-bottom:0">Abdômen e panturrilha ficam abaixo de propósito: costumam precisar de menos volume direto. Ajuste à sua recuperação; quem está começando pode iniciar com 2 séries por exercício e subir aos poucos.</p></div>`}
 $('#pTabs').addEventListener('click',e=>{const k=e.target.closest('[data-p]')?.dataset.p;if(!k)return;pSel=k;renderPresets()});
 $('#pView').addEventListener('click',e=>{const b=e.target.closest('#useP');if(!b)return;needWho();const R=routines();
-  if(R.length&&b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Toque de novo para substituir';return}
+  if(R.length&&b.dataset.arm!=='1'){b.dataset.arm='1';const d=draft();b.textContent=d&&draftHasWork(d)?'Treino em andamento: toque de novo para substituir mesmo assim':'Toque de novo para substituir';return}
   editR=null;const p=PRE.find(x=>x.k===pSel);st.routines[ME]=p.d.map(([L,nm,ex])=>({id:uid(),name:`Treino ${L} · ${nm}`,ex:ex.map(([n,s,r,rs])=>({n,sets:s,reps:r,rest:rs}))}));
+  {const d=draft();if(d&&d.rid&&!draftHasWork(d)){const nr=draftRoutine(d)||routines()[0];st.drafts[ME]={id:uid(),start:Date.now(),routine:nr.name,rid:nr.id,sig:sigOf(nr),ex:nr.ex.map(fromRoutine)};hideCtl()}}
   save();renderAll();b.textContent='Fichas criadas! Veja abaixo';setTimeout(()=>$('#rList').scrollIntoView({behavior:'smooth'}),300)});
 function renderFichas(){const R=routines();
   $('#rList').innerHTML=R.map(r=>r.id===editR?`<div class="card" style="grid-column:1/-1"><label class="sm mut">Nome da ficha<input data-rf="name" value="${esc(r.name)}" style="width:100%;margin-top:4px"></label>
