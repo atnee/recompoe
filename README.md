@@ -1,0 +1,32 @@
+# Recompõe
+
+App pessoal de bioimpedância (Evolt 360), treino com carga, água e alimentação. Funciona no navegador e pode ser instalado na tela inicial do Android e do iPhone, sem loja.
+
+Todos os dados ficam no próprio aparelho de quem usa. Nada é enviado para servidor.
+
+## Publicar no GitHub Pages (uma vez só)
+
+1. No GitHub, crie um repositório **público** chamado `recompoe` (sem README).
+2. Na página do repositório, clique em **uploading an existing file** e arraste **todo o conteúdo** desta pasta (index.html, sw.js, manifest.webmanifest e as pastas icons e lib). Clique em **Commit changes**.
+3. Vá em **Settings > Pages**. Em *Build and deployment*, escolha **Deploy from a branch**, branch **main**, pasta **/ (root)**, e salve.
+4. Em um ou dois minutos o app fica em: `https://atnee.github.io/recompoe/`
+
+## Instalar no celular
+
+**Android (Chrome):** abra o link. Aparece o aviso "Instale o Recompõe" no topo do app; toque em Instalar. Se não aparecer, use o menu ⋮ > *Instalar app* ou *Adicionar à tela inicial*.
+
+**iPhone (Safari):** abra o link no **Safari**, toque em **Compartilhar** (quadrado com seta) e depois em **Adicionar à Tela de Início**.
+
+Depois de instalado, o app abre em tela cheia, com ícone próprio, e funciona sem internet.
+
+## Atualizar
+
+Substitua o `index.html` no repositório (Add file > Upload files). O app instalado pega a versão nova na próxima vez que for aberto com internet.
+
+## Lembretes de água
+
+Toque em *Diário > Lembretes de água > Testar lembrete* e autorize as notificações. Os lembretes aparecem enquanto o app está aberto ou minimizado há pouco tempo. No iPhone, notificações só funcionam com o app instalado na tela inicial.
+
+## Levar os dados para outro aparelho
+
+*Fichas > Dados guardados > Backup*: copie o texto num aparelho e cole no outro.
