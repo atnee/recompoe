@@ -451,12 +451,13 @@ tr.done .ck{background:var(--acc);color:#fff}
 
   <div class="sec">
     <h2>Dados guardados</h2>
-    <p class="mut sm">Tudo fica salvo apenas neste navegador. Para levar a outro aparelho, copie o backup e cole no outro lado.</p>
+    <p class="mut sm">Seus dados ficam neste aparelho. Se quiser, ligue o backup na nuvem; ou use o backup em texto para levar a outro aparelho.</p>
     <div class="list" id="list"></div>
     <details id="manDet"><summary>Adicionar medidas à mão (peso, % de gordura, cintura)</summary>
       <form id="manual"><div class="form" id="mform"></div><button class="pri" type="submit">Salvar exame</button> <span class="msg" id="mmsg"></span></form>
     </details>
-    <details><summary>Backup: copiar ou restaurar</summary>
+    <div class="card" style="margin:14px 0"><h3>Backup na nuvem</h3><div id="cloud"></div></div>
+    <details><summary>Backup em texto: copiar ou restaurar</summary>
       <p class="sm mut">Inclui exames, fichas, treinos, água e alimentação. Ao restaurar, os dados são somados aos atuais.</p>
       <textarea id="bk" aria-label="Backup em texto"></textarea>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button id="cpy">Copiar backup</button><button id="rst">Restaurar do texto</button><span class="msg" id="bmsg"></span></div>
@@ -464,7 +465,7 @@ tr.done .ck{background:var(--acc);color:#fff}
   </div>
 </section>
 </main>
-<footer class="foot"><div class="wrap">Desenvolvido por Ayrton Nascimento · <span id="ano">2026</span> · versão <span id="ver">2026.12.02c</span><br><span style="font-size:12px">Seus dados ficam só neste aparelho. O app não substitui orientação de médico, nutricionista ou educador físico.</span></div></footer>
+<footer class="foot"><div class="wrap">Desenvolvido por Ayrton Nascimento · <span id="ano">2026</span> · versão <span id="ver">2026.12.02d</span><br><span style="font-size:12px">Seus dados ficam só neste aparelho. O app não substitui orientação de médico, nutricionista ou educador físico.</span></div></footer>
 
 <div id="restbar" class="restbar hide" role="timer" aria-live="polite">
   <svg class="rring" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="none" stroke="#3a3b41" stroke-width="5"/><circle id="restArc" cx="24" cy="24" r="20" fill="none" stroke="#3d8bff" stroke-width="5" stroke-linecap="round" stroke-dasharray="125.7" stroke-dashoffset="0" transform="rotate(-90 24 24)"/></svg>
@@ -475,6 +476,8 @@ tr.done .ck{background:var(--acc);color:#fff}
 
 <script src="lib/pdf.min.js"></script>
 <script src="lib/pdf.worker.min.js"></script>
+<script src="lib/supabase.js"></script>
+<script src="config.js"></script>
 <script>
 {
 function parseEvolt(items){
@@ -556,7 +559,8 @@ let st=null;
 try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!st){st={};try{const o=JSON.parse(localStorage.getItem('evolt-leitor-v1'));if(o&&Array.isArray(o.exams)){st.exams=o.exams;}}catch(e){}}
 st.exams=st.exams||[];st.people=st.people||[];st.routines=st.routines||{};st.logs=st.logs||{};st.drafts=st.drafts||{};st.custom=st.custom||[];st.prof=st.prof||{};st.water=st.water||{};st.food=st.food||{};st.foods=st.foods||[];st.remind=st.remind||{on:1,every:60,from:'08:00',to:'22:00'};normalize();
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const save=()=>{saveLocal();try{scheduleCloud()}catch(e){}};
 save();
 
 /* ---------- pessoas e navegação ---------- */
@@ -1300,14 +1304,14 @@ $('#mform').innerHTML=MF.map(([k,l,t])=>`<label>${l}<input name="${k}" type="${t
 $('#manual').addEventListener('submit',ev=>{ev.preventDefault();const fd=new FormData(ev.target);const r={ref:{},seg:{}};
   for(const[k,,t] of MF){const v=(fd.get(k)||'').trim();if(!v)continue;r[k]=t?v:num(v)}
   if(r.fat==null&&r.fatPct!=null)r.fat=r.weight*r.fatPct/100;if(r.fatPct==null&&r.fat!=null)r.fatPct=r.fat/r.weight*100;if(r.lean==null&&r.fat!=null)r.lean=r.weight-r.fat;
-  r.name=st.exams[0]?.name||'Eu';const prev=mine().pop();if(prev)r.ref=prev.ref||{};
+  r.name=st.exams[0]?.name||'Eu';r.manual=true;const prev=mine().pop();if(prev)r.ref=prev.ref||{};
   r.id=r.name+'|'+r.date;st.exams=st.exams.filter(e=>e.id!==r.id);st.exams.push(r);save();ev.target.reset();$('#mmsg').textContent='Exame salvo.';renderAll()});
 function renderData(){
   $('#list').innerHTML=st.exams.length?[...st.exams].sort((a,b)=>a.name.localeCompare(b.name)||a.date.localeCompare(b.date)).map(e=>`<div><span><b>${esc(e.name)}</b> · bioimpedância ${dt(e.date)} · ${f(e.weight)} kg</span><button class="ghost" data-del="${esc(e.id)}">Remover</button></div>`).join(''):'<p class="mut sm">Nenhum exame de bioimpedância ainda.</p>';
   const {exams,people,routines,logs,custom,prof,water,food,foods,remind}=st;$('#bk').value=JSON.stringify({v:3,exams,people,routines,logs,custom,prof,water,food,foods,remind})}
 $('#list').addEventListener('click',e=>{const id=e.target.dataset?.del;if(!id)return;st.exams=st.exams.filter(x=>x.id!==id);save();renderAll()});
 $('#cpy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('#bk').value);$('#bmsg').textContent='Copiado.'}catch(e){$('#bk').select();$('#bmsg').textContent='Selecionei o texto: use Ctrl+C.'}});
-$('#rst').addEventListener('click',()=>{try{let o=JSON.parse($('#bk').value);if(Array.isArray(o))o={exams:o};if(!o||typeof o!=='object')throw 0;let n=0;
+function mergeBackup(o){let n=0;st.people=st.people||[];
   for(const r of o.exams||[]){if(!r||typeof r.name!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(r.date))continue;r.id=r.name+'|'+r.date;st.exams=st.exams.filter(e=>e.id!==r.id);st.exams.push(r);n++}
   for(const p of o.people||[])if(typeof p==='string'&&!st.people.includes(p))st.people.push(p);
   for(const[p,R] of Object.entries(o.routines||{})){if(!Array.isArray(R))continue;const cur=st.routines[p]=st.routines[p]||[];R.forEach(r=>{if(r&&r.id&&Array.isArray(r.ex)&&!cur.some(x=>x.id===r.id)){cur.push(r);n++}})}
@@ -1318,9 +1322,107 @@ $('#rst').addEventListener('click',()=>{try{let o=JSON.parse($('#bk').value);if(
     for(const[d,arr] of Object.entries(days)){if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||!Array.isArray(arr))continue;const c=cur[d]=cur[d]||[];arr.forEach(x=>{if(isObj(x)&&!c.some(y=>(y.id&&y.id===x.id)||(y.t&&y.t===x.t&&y.ml===x.ml))){c.push(x);n++}})}}
   for(const x of o.foods||[])if(isObj(x)&&typeof x.n==='string'&&!st.foods.some(y=>y.n===x.n))st.foods.push(x);
   for(const c of o.custom||[])if(c&&typeof c.n==='string'&&!st.custom.some(x=>x.n===c.n))st.custom.push({n:c.n,g:String(c.g||'Outro')});
+  return n}
+$('#rst').addEventListener('click',()=>{try{let o=JSON.parse($('#bk').value);if(Array.isArray(o))o={exams:o};if(!o||typeof o!=='object')throw 0;const n=mergeBackup(o);
   normalize();save();renderAll();$('#bmsg').textContent=`${n} item(ns) restaurado(s).`}catch(e){$('#bmsg').textContent='Texto inválido.'}});
 
-function renderAll(){renderBody();renderTrain();renderEvo();renderPresets();renderFichas();renderDiary();renderData()}
+/* ================= BACKUP NA NUVEM (opcional) ================= */
+const SB_URL=window.RECOMPOE_SB_URL||'',SB_KEY=window.RECOMPOE_SB_KEY||'';
+st.cloud=st.cloud&&typeof st.cloud==='object'?st.cloud:{on:false,last:null,consent:null,email:''};
+let sb=null,sbUser=null,cloudTimer=null,cloudBusy=false,otpEmail='';
+const cloudReady=()=>!!(SB_URL&&SB_KEY&&window.supabase&&window.supabase.createClient);
+async function sbInit(){if(!cloudReady())return null;
+  if(!sb){sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'recompoe-auth'}});
+    try{const {data}=await sb.auth.getSession();sbUser=data?.session?.user||null}catch(e){sbUser=null}
+    sb.auth.onAuthStateChange((_e,s)=>{sbUser=s?.user||null;renderCloud()})}
+  return sb}
+const iso=t=>new Date(+t).toISOString();
+const nOrNull=v=>{const n=num(v);return n==null||!isFinite(n)?null:n};
+/* estado do aparelho -> linhas das tabelas */
+function toRows(u){const R={};
+  const p=st.prof[ME]||{};
+  R.perfis=[{usuario:u,sexo:p.sex==='F'?'F':'M',idade:nOrNull(p.age),altura_cm:nOrNull(p.height),peso_kg:nOrNull(p.weight),atividade:nOrNull(p.act),objetivo:['perder','manter','ganhar'].includes(p.goal)?p.goal:null,lembretes:st.remind||null,consentimento_em:st.cloud.consent,atualizado_em:new Date().toISOString()}];
+  R.exames=st.exams.map(e=>({usuario:u,id:String(e.id||(e.name+'|'+e.date)),data:e.date,origem:e.manual||!e.bmr&&!e.seg?'manual':'evolt',peso_kg:nOrNull(e.weight),gordura_kg:nOrNull(e.fat),gordura_pct:nOrNull(e.fatPct),massa_magra_kg:nOrNull(e.lean),musculo_esqueletico_kg:nOrNull(e.smm),area_visceral_cm2:nOrNull(e.vfa),cintura_cm:nOrNull(e.waist),agua_kg:nOrNull(e.water),tmb_kcal:nOrNull(e.bmr),bwi:nOrNull(e.bwi),dados:e}));
+  R.exercicios_proprios=st.custom.map(c=>({usuario:u,nome:c.n,grupo:c.g||'Outro'}));
+  const rs=routines();R.fichas=rs.map((r,k)=>({usuario:u,id:r.id,nome:r.name,ordem:k}));
+  R.fichas_exercicios=rs.flatMap(r=>r.ex.map((e,k)=>({usuario:u,ficha_id:r.id,ordem:k,exercicio:e.n,series:nOrNull(e.sets),reps:String(e.reps??''),descanso_s:nOrNull(e.rest)})));
+  const L=logs();R.treinos=L.map(l=>({usuario:u,id:l.id,ficha_id:l.rid||null,ficha_nome:l.routine||null,inicio:iso(l.start),fim:l.end?iso(l.end):null}));
+  R.series=L.flatMap(l=>l.ex.flatMap((e,a)=>e.sets.map((s,b)=>({usuario:u,treino_id:l.id,exercicio_ordem:a,serie_ordem:b,exercicio:e.n,tipo:['N','W','F','D'].includes(s.t)?s.t:'N',carga:nOrNull(s.kg),reps:nOrNull(s.r),duracao_s:nOrNull(s.dur),descanso_s:nOrNull(s.rb),recorde:!!s.pr}))));
+  R.agua=Object.entries(st.water[ME]||{}).flatMap(([d,a])=>a.filter(x=>x&&+x.ml>0).map(x=>({usuario:u,id:String(x.id||('w'+x.t)),momento:iso(x.t||Date.parse(d+'T12:00')),ml:Math.min(5000,Math.round(+x.ml))})));
+  R.alimentos_proprios=st.foods.map(x=>({usuario:u,nome:x.n,kcal:nOrNull(x.k),proteina:nOrNull(x.p),carboidrato:nOrNull(x.c),gordura:nOrNull(x.f),fibra:nOrNull(x.fib),porcao_g:nOrNull(x.por)}));
+  R.refeicoes=Object.entries(st.food[ME]||{}).flatMap(([d,a])=>a.map(i=>({usuario:u,id:String(i.id),data:d,refeicao:Math.min(4,Math.max(0,+i.m||0)),alimento:i.n,gramas:nOrNull(i.g),kcal:nOrNull(i.k),proteina:nOrNull(i.p),carboidrato:nOrNull(i.c),gordura:nOrNull(i.f),fibra:nOrNull(i.fib)})));
+  return R}
+/* linhas das tabelas -> formato do backup em texto (para usar a mesma junção) */
+function fromRows(T){const o={exams:[],routines:{me:[]},logs:{me:[]},custom:[],water:{me:{}},food:{me:{}},foods:[],prof:{}};
+  (T.exames||[]).forEach(r=>{const e=r.dados&&typeof r.dados==='object'?r.dados:{};o.exams.push({...e,name:e.name||'Eu',date:r.data,weight:e.weight??r.peso_kg,fat:e.fat??r.gordura_kg,fatPct:e.fatPct??r.gordura_pct,lean:e.lean??r.massa_magra_kg})});
+  const fe={};(T.fichas_exercicios||[]).forEach(r=>{(fe[r.ficha_id]=fe[r.ficha_id]||[]).push(r)});
+  (T.fichas||[]).slice().sort((a,b)=>a.ordem-b.ordem).forEach(r=>o.routines.me.push({id:r.id,name:r.nome,ex:(fe[r.id]||[]).sort((a,b)=>a.ordem-b.ordem).map(x=>({n:x.exercicio,sets:x.series??3,reps:x.reps||'',rest:x.descanso_s??90}))}));
+  const se={};(T.series||[]).forEach(r=>{(se[r.treino_id]=se[r.treino_id]||[]).push(r)});
+  (T.treinos||[]).forEach(r=>{const ex=[];(se[r.id]||[]).sort((a,b)=>a.exercicio_ordem-b.exercicio_ordem||a.serie_ordem-b.serie_ordem).forEach(s=>{const e=ex[s.exercicio_ordem]=ex[s.exercicio_ordem]||{n:s.exercicio,sets:[]};const x={kg:s.carga??0,r:s.reps??0,t:s.tipo||'N',done:true};if(s.duracao_s!=null)x.dur=s.duracao_s;if(s.descanso_s!=null)x.rb=s.descanso_s;if(s.recorde)x.pr=true;e.sets.push(x)});
+    o.logs.me.push({id:r.id,start:Date.parse(r.inicio),end:r.fim?Date.parse(r.fim):null,routine:r.ficha_nome,rid:r.ficha_id,ex:ex.filter(Boolean)})});
+  (T.exercicios_proprios||[]).forEach(r=>o.custom.push({n:r.nome,g:r.grupo}));
+  (T.agua||[]).forEach(r=>{const t=Date.parse(r.momento),d=dk(t);(o.water.me[d]=o.water.me[d]||[]).push({id:r.id,t,ml:r.ml})});
+  (T.alimentos_proprios||[]).forEach(r=>o.foods.push({n:r.nome,k:+r.kcal||0,p:+r.proteina||0,c:+r.carboidrato||0,f:+r.gordura||0,fib:+r.fibra||0,por:+r.porcao_g||100,pl:''}));
+  (T.refeicoes||[]).forEach(r=>{(o.food.me[r.data]=o.food.me[r.data]||[]).push({id:r.id,m:r.refeicao,n:r.alimento,g:+r.gramas||0,k:+r.kcal||0,p:+r.proteina||0,c:+r.carboidrato||0,f:+r.gordura||0,fib:+r.fibra||0})});
+  const p=(T.perfis||[])[0];if(p)o.prof.me={sex:p.sexo||'M',age:+p.idade||30,height:+p.altura_cm||170,weight:+p.peso_kg||70,act:+p.atividade||1.55,goal:p.objetivo||'perder'};
+  return o}
+const TKEY={perfis:'usuario',exames:'usuario,id',exercicios_proprios:'usuario,nome',fichas:'usuario,id',fichas_exercicios:'usuario,ficha_id,ordem',treinos:'usuario,id',series:'usuario,treino_id,exercicio_ordem,serie_ordem',agua:'usuario,id',alimentos_proprios:'usuario,nome',refeicoes:'usuario,id'};
+const chunk=(a,n)=>{const o=[];for(let i=0;i<a.length;i+=n)o.push(a.slice(i,i+n));return o};
+async function sbOk(q){const r=await q;if(r&&r.error)throw r.error;return r?.data}
+async function pullAll(){const T={};for(const t of Object.keys(TKEY)){let all=[],from=0;for(;;){const d=await sbOk(sb.from(t).select('*').range(from,from+999));all=all.concat(d||[]);if(!d||d.length<1000)break;from+=1000}T[t]=all}return T}
+async function pushAll(){const u=sbUser.id,R=toRows(u);
+  /* filhos das fichas mudam de ordem: apagar e regravar */
+  await sbOk(sb.from('fichas_exercicios').delete().eq('usuario',u));
+  for(const t of ['perfis','exames','exercicios_proprios','fichas','treinos','agua','alimentos_proprios','refeicoes'])for(const c of chunk(R[t],400))if(c.length)await sbOk(sb.from(t).upsert(c,{onConflict:TKEY[t]}));
+  for(const c of chunk(R.fichas_exercicios,400))if(c.length)await sbOk(sb.from('fichas_exercicios').insert(c));
+  for(const c of chunk(R.series,400))if(c.length)await sbOk(sb.from('series').upsert(c,{onConflict:TKEY.series}));
+  /* o que foi apagado no aparelho sai da nuvem também */
+  for(const [t,col] of [['exames','id'],['fichas','id'],['treinos','id'],['agua','id'],['refeicoes','id'],['exercicios_proprios','nome'],['alimentos_proprios','nome']]){
+    const local=new Set(R[t].map(r=>r[col]));const cloud=await sbOk(sb.from(t).select(col));const gone=(cloud||[]).map(r=>r[col]).filter(v=>!local.has(v));
+    for(const c of chunk(gone,100))await sbOk(sb.from(t).delete().in(col,c))}}
+function cloudMsg(t){const m=$('#cMsg');if(m)m.textContent=t}
+async function cloudSync(first){if(!st.cloud.on||cloudBusy)return;await sbInit();if(!sbUser){cloudMsg('Entre de novo para continuar o backup.');return}
+  if(!navigator.onLine){cloudMsg('Sem internet: o backup será feito quando a conexão voltar.');return}
+  cloudBusy=true;cloudMsg(first?'Juntando os dados da nuvem com os deste aparelho...':'Fazendo backup...');
+  try{if(first){const n=mergeBackup(fromRows(await pullAll()));normalize();saveLocal();renderAll()}
+    await pushAll();st.cloud.last=Date.now();saveLocal();cloudMsg('')}
+  catch(e){cloudMsg('Não consegui fazer o backup agora ('+(e.message||e.code||'erro')+'). Tento de novo depois.')}
+  finally{cloudBusy=false;renderCloud()}}
+function scheduleCloud(){if(!st.cloud||!st.cloud.on)return;clearTimeout(cloudTimer);cloudTimer=setTimeout(()=>cloudSync(false),15000)}
+addEventListener('online',()=>scheduleCloud());
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&st.cloud?.on&&cloudTimer){clearTimeout(cloudTimer);cloudSync(false)}});
+function renderCloud(){const box=$('#cloud');if(!box)return;
+  if(!cloudReady()){box.innerHTML=`<p class="mut sm" style="margin:0">O backup na nuvem ainda não foi configurado neste app.</p>`;return}
+  const c=st.cloud,last=c.last?new Date(c.last).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):null;
+  if(c.on&&sbUser){box.innerHTML=`<p style="margin:0"><b style="color:var(--acc)">Backup ligado</b> para ${esc(sbUser.email||'')}</p><p class="sm mut">${last?'Último backup: '+last+'.':'Ainda sem backup.'} Cada mudança é enviada alguns segundos depois.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pri" data-c="now">Fazer backup agora</button><button class="ghost" data-c="pull">Trazer da nuvem</button><button class="ghost" data-c="off">Desligar backup</button><button class="ghost dang" data-c="del">Excluir meus dados da nuvem</button></div><p class="msg" id="cMsg" role="status"></p>`;return}
+  if(sbUser){box.innerHTML=`<p style="margin:0">Conectado como <b>${esc(sbUser.email||'')}</b>.</p>
+    <label class="sm" style="display:flex;gap:10px;align-items:flex-start;margin:12px 0"><input type="checkbox" id="cConsent" style="min-height:0;width:22px;height:22px;flex:none;margin-top:2px"> <span>Autorizo o Recompõe a guardar no servidor os meus dados de saúde e de treino (exames, peso, composição corporal, treinos, água e alimentação) para backup e uso em outros aparelhos. Posso desligar o backup e excluir esses dados a qualquer momento por esta tela.</span></label>
+    <p class="sm mut">Se você já tem backup de outro aparelho, os dados da nuvem são juntados aos deste.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pri" data-c="on">Ligar backup</button><button class="ghost" data-c="out">Sair</button></div><p class="msg" id="cMsg" role="status"></p>`;return}
+  box.innerHTML=`<p class="sm mut" style="margin:0 0 10px">Opcional. Sem isso, tudo continua guardado só neste aparelho. Com o backup, seus dados ficam salvos na nuvem e você pode usar em outro celular.</p>
+    ${otpEmail?`<p class="sm">Enviamos um código para <b>${esc(otpEmail)}</b>. Digite abaixo.</p><div class="form" style="margin:0"><label>Código<input id="cCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10"></label></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="pri" data-c="verify">Entrar</button><button class="ghost" data-c="back">Trocar e-mail</button></div>`
+     :`<div class="form" style="margin:0"><label>Seu e-mail<input id="cEmail" type="email" autocomplete="email" value="${esc(c.email||'')}"></label></div><button class="pri" data-c="send" style="margin-top:8px">Receber código por e-mail</button>`}
+    <p class="msg" id="cMsg" role="status"></p>`}
+$('#cloud').addEventListener('click',async e=>{const b=e.target.closest('[data-c]');if(!b)return;const a=b.dataset.c;await sbInit();if(!sb)return;
+  try{
+  if(a==='send'){const em=($('#cEmail').value||'').trim();if(!/^\S+@\S+\.\S+$/.test(em)){cloudMsg('Digite um e-mail válido.');return}b.disabled=true;cloudMsg('Enviando...');
+    await sbOk(sb.auth.signInWithOtp({email:em,options:{shouldCreateUser:true}}));otpEmail=em;st.cloud.email=em;saveLocal();renderCloud();return}
+  if(a==='back'){otpEmail='';renderCloud();return}
+  if(a==='verify'){const code=($('#cCode').value||'').replace(/\D/g,'');if(code.length<6){cloudMsg('Digite o código que chegou no e-mail.');return}b.disabled=true;cloudMsg('Conferindo...');
+    const d=await sbOk(sb.auth.verifyOtp({email:otpEmail,token:code,type:'email'}));sbUser=d?.user||d?.session?.user||sbUser;otpEmail='';renderCloud();return}
+  if(a==='on'){if(!$('#cConsent').checked){cloudMsg('Marque a autorização para ligar o backup.');return}st.cloud.on=true;st.cloud.consent=new Date().toISOString();saveLocal();renderCloud();await cloudSync(true);return}
+  if(a==='now'){clearTimeout(cloudTimer);await cloudSync(false);return}
+  if(a==='pull'){cloudMsg('Trazendo da nuvem...');const n=mergeBackup(fromRows(await pullAll()));normalize();saveLocal();renderAll();cloudMsg(`${n} item(ns) trazido(s) da nuvem.`);return}
+  if(a==='off'){st.cloud.on=false;saveLocal();renderCloud();cloudMsg('Backup desligado. O que já está na nuvem continua lá até você excluir.');return}
+  if(a==='out'){await sb.auth.signOut();sbUser=null;st.cloud.on=false;saveLocal();renderCloud();return}
+  if(a==='del'){if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Toque de novo: apaga tudo da nuvem, sem volta';return}
+    cloudMsg('Excluindo...');await sbOk(sb.rpc('excluir_minha_conta'));try{await sb.auth.signOut()}catch(_){}sbUser=null;st.cloud={on:false,last:null,consent:null,email:''};saveLocal();renderCloud();cloudMsg('Seus dados foram excluídos da nuvem. Os deste aparelho continuam aqui.');return}
+  }catch(err){b.disabled=false;cloudMsg(err.message?`Erro: ${err.message}`:'Algo deu errado. Tente de novo.')}});
+sbInit().then(()=>{renderCloud();if(st.cloud.on)scheduleCloud()});
+
+function renderAll(){renderBody();renderTrain();renderEvo();renderPresets();renderFichas();renderDiary();renderData();try{renderCloud()}catch(e){}}
 /* instalação (PWA) */
 try{if('serviceWorker' in navigator&&location.protocol==='https:'){const had=!!navigator.serviceWorker.controller;let reloaded=false;
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{});

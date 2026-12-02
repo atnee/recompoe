@@ -1,0 +1,36 @@
+# Backup na nuvem do Recompõe (Supabase)
+
+O backup é opcional. Quem não liga continua com tudo só no próprio celular. Quem liga faz login com um código enviado por e-mail, autoriza o envio dos dados e pode desligar ou excluir tudo pelo app.
+
+## Configurar (uma vez só)
+
+1. Crie uma conta em https://supabase.com e um projeto novo. Em **Region**, escolha **South America (São Paulo)**. Guarde a senha do banco que ele pedir.
+2. No projeto, abra **SQL Editor > New query**, cole todo o conteúdo de `schema.sql` (desta pasta) e clique em **Run**. Deve aparecer "Success".
+3. Em **Authentication > Sign In / Providers > Email**, deixe o login por e-mail ligado.
+4. Em **Authentication > Emails > Templates > Magic Link**, troque o texto do e-mail para mostrar o código de 6 dígitos, por exemplo:
+
+   ```
+   <h2>Seu código do Recompõe</h2>
+   <p>Digite este código no app: <strong>{{ .Token }}</strong></p>
+   <p>Se você não pediu, ignore este e-mail.</p>
+   ```
+
+5. Em **Project Settings > API**, copie a **Project URL** e a chave **anon public**.
+6. Coloque os dois valores no arquivo `config.js` da raiz do repositório:
+
+   ```js
+   window.RECOMPOE_SB_URL = 'https://SEU-PROJETO.supabase.co';
+   window.RECOMPOE_SB_KEY = 'a chave anon public';
+   ```
+
+   A chave anon pode ficar pública: as regras do banco (Row Level Security, no `schema.sql`) só deixam cada pessoa ler e gravar as próprias linhas. Nunca coloque no site a chave **service_role**.
+
+## Antes de divulgar
+
+O servidor de e-mail que vem com o Supabase tem limite baixo de envios por hora e serve para testes. Para várias pessoas entrando, configure um SMTP próprio em **Authentication > Emails > SMTP Settings** (por exemplo Resend, Brevo ou o e-mail do seu domínio).
+
+No plano gratuito, o projeto é pausado depois de uma semana sem uso e não tem backup automático do banco. Com pessoas usando todo dia ele não pausa; se pausar, basta reativar no painel.
+
+## O que fica no banco
+
+`perfis`, `exames`, `exercicios_proprios`, `fichas`, `fichas_exercicios`, `treinos`, `series`, `agua`, `alimentos_proprios` e `refeicoes`, todas ligadas ao usuário. A função `excluir_minha_conta()` apaga o usuário e, em cascata, todos os dados dele; o botão "Excluir meus dados da nuvem" do app chama essa função.
