@@ -26,6 +26,8 @@ html{scroll-padding-top:120px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(90px + env(safe-area-inset-bottom))}
 body.resting{padding-bottom:calc(170px + env(safe-area-inset-bottom))}
 .wrap{max-width:1120px;margin:0 auto;padding:0 max(4vw,16px)}
+h1,h2,h3,.exh h3,.spk b,.meal .it span{overflow-wrap:anywhere}
+.mbox{overflow-x:hidden}.mbox *{max-width:100%}
 h1,h2,h3,.num{font-family:"Barlow Condensed",Inter,sans-serif;font-weight:700;line-height:1.05;letter-spacing:.2px;margin:0;text-wrap:balance}
 h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(26px,3.2vw,34px)}h3{font-size:22px}
 p{margin:.4em 0;max-width:70ch}.mut{color:var(--mut)}.sm{font-size:14px}
@@ -189,7 +191,7 @@ tr.done .ck{background:var(--acc);color:#fff}
 .toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:80;background:var(--acc);color:#fff;border-radius:14px;padding:12px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.5);width:min(460px,calc(100% - 24px))}
 .toast button{background:rgba(255,255,255,.2);min-height:38px}
 .pv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0}.pv div{background:var(--s2);border-radius:10px;padding:8px;text-align:center;font-size:12px;color:var(--mut)}.pv b{display:block;font:700 22px/1.1 "Barlow Condensed",sans-serif;color:var(--ink)}
-@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut)}}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut)}.stack td:first-child{padding-inline-start:0;font-weight:600}.stack td:first-child::before{content:none}}
 @keyframes wv{to{transform:translateX(-60px)}}.wave{animation:wv 4s linear infinite}@media(prefers-reduced-motion:reduce){.wave{animation:none}}
 .bm{display:flex;justify-content:center;margin:10px 0 4px}.bm svg{max-width:100%;height:auto}
 .rcard .bm.sm2{margin:0}
@@ -239,12 +241,13 @@ tr.done .ck{background:var(--acc);color:#fff}
 <div id="inst" class="instb hide"><div><b>Instale o Recompõe</b><span id="instTxt"></span></div><button class="pri" id="instBtn">Instalar</button><button class="ghost" id="instX" aria-label="Fechar">✕</button></div>
 <!-- CORPO -->
 <section class="view" id="v-corpo">
-  <p class="mut sm" style="margin:0">Bioimpedância Evolt 360</p>
+  <p class="mut sm" style="margin:0">Composição corporal</p>
   <h1 id="title">Entenda sua composição corporal, exame a exame</h1>
   <p id="lede" class="mut">Arraste os PDFs do Evolt 360. A leitura acontece só neste navegador: nenhum arquivo é enviado para lugar algum.</p>
   <div id="dropWrap" class="drop">
     <p style="margin:0 auto 14px;max-width:46ch">Solte aqui seus relatórios <b>Evolt 360</b> em PDF. Pode mandar vários de uma vez; o app organiza pela data.</p>
     <label class="btn pri"><input id="file" type="file" accept="application/pdf" multiple>Escolher PDFs</label>
+    <p class="sm mut" style="margin:14px 0 0">Não fez exame no Evolt? <button class="ghost" data-man="1" style="min-height:40px;margin-left:4px">Registrar peso e medidas à mão</button></p>
     <p class="msg" id="msg" style="margin:12px auto 0"></p>
   </div>
   <div id="bodyAll" class="hide">
@@ -252,10 +255,10 @@ tr.done .ck{background:var(--acc);color:#fff}
     <div class="grid2">
       <div class="card">
         <h2>Do que o peso é feito</h2>
-        <p class="mut sm">Massa magra mais gordura somam o peso. A linha tracejada marca o peso com 20% de gordura mantendo a massa magra do último exame.</p>
+        <p class="mut sm">Massa magra mais gordura somam o peso. A linha tracejada marca o peso com <span id="gpTxt">20</span>% de gordura (limite de referência) mantendo a massa magra do último exame.</p>
         <div class="comp" id="comp"></div>
-        <div class="legend"><span><s style="background:var(--acc)"></s>Massa magra</span><span><s style="background:var(--fat)"></s>Gordura</span><span><s style="border:1px dashed #fff"></s>Peso com 20% de gordura</span></div>
-        <button id="addBtn" class="ghost" style="margin-top:16px">Adicionar exames</button> <span class="msg" id="msg2"></span>
+        <div class="legend"><span><s style="background:var(--acc)"></s>Massa magra</span><span><s style="background:var(--fat)"></s>Gordura</span><span><s style="border:1px dashed #fff"></s>Peso com <span id="gpLeg">20</span>% de gordura</span></div>
+        <button id="addBtn" class="ghost" style="margin-top:16px">Adicionar exames</button> <button class="ghost" data-man="1" style="margin-top:16px">Medidas à mão</button> <span class="msg" id="msg2"></span>
       </div>
       <aside class="note card" id="reading"></aside>
     </div>
@@ -437,7 +440,7 @@ tr.done .ck{background:var(--acc);color:#fff}
     <h2>Dados guardados</h2>
     <p class="mut sm">Tudo fica salvo apenas neste navegador. Para levar a outro aparelho, copie o backup e cole no outro lado.</p>
     <div class="list" id="list"></div>
-    <details><summary>Adicionar exame de bioimpedância à mão</summary>
+    <details id="manDet"><summary>Adicionar medidas à mão (peso, % de gordura, cintura)</summary>
       <form id="manual"><div class="form" id="mform"></div><button class="pri" type="submit">Salvar exame</button> <span class="msg" id="mmsg"></span></form>
     </details>
     <details><summary>Backup: copiar ou restaurar</summary>
@@ -448,7 +451,7 @@ tr.done .ck{background:var(--acc);color:#fff}
   </div>
 </section>
 </main>
-<footer class="foot"><div class="wrap">Desenvolvido por Ayrton Nascimento · <span id="ano">2026</span></div></footer>
+<footer class="foot"><div class="wrap">Desenvolvido por Ayrton Nascimento · <span id="ano">2026</span><br><span style="font-size:12px">Seus dados ficam só neste aparelho. O app não substitui orientação de médico, nutricionista ou educador físico.</span></div></footer>
 
 <div id="restbar" class="restbar hide" role="status" aria-live="polite"><span class="mut sm">Descanso</span><span class="t" id="restT">1:30</span><span style="flex:1"></span><button data-r="-15">−15</button><button data-r="15">+15</button><button data-r="skip">Pular</button><span class="p" id="restP"></span></div>
 <div id="modal" class="modal hide"><div class="mbox" id="mbox" role="dialog" aria-modal="true"></div></div>
@@ -583,14 +586,14 @@ const ro=new ResizeObserver(es=>es.forEach(e=>e.target._multi?drawMulti(e.target
 const M=[
  ['weight','Peso','kg',1,0,'Peso total na balança. Sozinho diz pouco: o que importa é quanto dele é gordura e quanto é massa magra.'],
  ['fat','Gordura total','kg',1,-1,'Toda a gordura do corpo, soma da subcutânea (sob a pele) com a visceral (entre os órgãos). É o número central para quem busca perder gordura.'],
- ['fatPct','Percentual de gordura','%',1,-1,'Fração do peso que é gordura. A referência impressa para homens adultos é 15 a 20%.'],
+ ['fatPct','Percentual de gordura','%',1,-1,'Fração do peso que é gordura. A referência impressa no relatório Evolt depende de sexo e idade; para homens adultos ela costuma ser 15 a 20%, e para mulheres é mais alta.'],
  ['lean','Massa magra','kg',1,1,'Tudo que não é gordura: músculos, água, proteína, minerais e órgãos. Cerca de 70 a 75% dela é água.'],
  ['smm','Massa muscular esquelética','kg',1,1,'A parte da massa magra que é músculo ligado ao esqueleto, o que se treina. Mais músculo eleva o gasto de energia em repouso.'],
- ['vfa','Área de gordura visceral','cm²',0,-1,'Estimativa da área de gordura entre os órgãos num corte do abdômen. Para homens a referência é 50 a 100 cm². É a medida mais ligada a risco metabólico e cardiovascular.'],
+ ['vfa','Área de gordura visceral','cm²',0,-1,'Estimativa da área de gordura entre os órgãos num corte do abdômen. A referência é 50 a 100 cm² para homens e 40 a 80 cm² para mulheres. É a medida mais ligada a risco metabólico e cardiovascular.'],
  ['vlevel','Nível de gordura visceral','',0,-1,'Escala do aparelho para a gordura visceral. O relatório marca como acima da faixa quando passa do recomendado.'],
  ['visc','Gordura visceral','kg',1,-1,'Massa estimada de gordura visceral, a que envolve os órgãos do abdômen.'],
  ['subq','Gordura subcutânea','kg',1,-1,'Gordura logo abaixo da pele, espalhada pelo corpo. Funciona como reserva de energia.'],
- ['waist','Circunferência abdominal','cm',1,-1,'Medida aproximada da cintura. Para homens, acima de 102 cm é sinal de risco aumentado.'],
+ ['waist','Circunferência abdominal','cm',1,-1,'Medida aproximada da cintura. Acima de 102 cm em homens e de 88 cm em mulheres é sinal de risco aumentado.'],
  ['whr','Relação cintura/quadril','',2,-1,'Cintura dividida pelo quadril. Quanto maior, mais a gordura se concentra no abdômen.'],
  ['water','Massa hídrica','kg',1,0,'Água total do corpo, dentro e fora das células. Adultos saudáveis ficam entre 45 e 65% do peso em água.'],
  ['icf','Líquido intracelular','kg',1,0,'Água dentro das células. Costuma crescer junto com a massa muscular.'],
@@ -619,6 +622,7 @@ async function handle(files){
   (mine().length?$('#msg2'):$('#msg')).textContent=`${ok} exame${ok===1?'':'s'} lido${ok===1?'':'s'}.`+(bad.length?` Não consegui ler: ${bad.join(', ')}.`:'')+(other.length?` Ignorei ${other.length} relatório(s) de ${[...new Set(other)].join(', ')}: o app guarda os dados de uma pessoa só. Cada pessoa instala o Recompõe no próprio celular.`:'');
 }
 function headline(ex){const a=ex[0],b=ex[ex.length-1];
+  if(!(b.lean>0)||!(a.lean>0))return ex.length<2?[`${f(b.weight)} kg em ${dt(b.date)}`,'Registre também o percentual de gordura para ver do que o peso é feito.']:[`Peso ${sg(b.weight-a.weight)} kg desde ${dt(a.date)}`,`De ${f(a.weight)} para ${f(b.weight)} kg.`];
   if(ex.length<2)return [`${f(b.fatPct)}% do peso é gordura, com ${f(b.lean)} kg de massa magra`,`Retrato de ${dt(b.date)}. Adicione um próximo exame para ver a evolução.`];
   const dw=b.weight-a.weight,df=b.fat-a.fat,dl=b.lean-a.lean,per=`Entre ${dt(a.date)} e ${dt(b.date)}.`;
   if(Math.abs(dw)<1.5&&df<-1&&dl>1)return [`Peso estável, mas ${f(-df)} kg de gordura saíram e ${f(dl)} kg de massa magra entraram`,per+' Isso é recomposição corporal: a balança não mostra, a composição sim.'];
@@ -629,10 +633,10 @@ function kpis(ex){const b=ex[ex.length-1],p=ex[ex.length-2],a=ex[0];
   $('#kpis').innerHTML=['weight','fat','fatPct','lean','smm','vfa','waist','bwi'].filter(k=>b[k]!=null).map(k=>{const[,lab,u,d,dir]=MM[k];
     const ch=(o,t)=>{if(!o||o[k]==null)return'';const v=b[k]-o[k];const c=dir&&Math.abs(v)>1e-9?(v*dir>0?'good':'bad'):'';return `<div class="d ${c}">${sg(v,d)} <span class="mut">${t}</span></div>`};
     return `<div class="kpi"><span>${lab}</span><b>${f(b[k],d)}${u&&u!=='%'?' <small>'+u+'</small>':u}</b>${ex.length>1?ch(a,'desde o 1º')+(ex.length>2?ch(p,'desde o anterior'):''):''}</div>`}).join('')}
-function comp(ex){const mx=Math.max(...ex.map(e=>e.weight||e.lean+e.fat))*1.04,tgt=ex[ex.length-1].lean/0.8;
+function comp(ex){ex=ex.filter(e=>e.lean>0&&e.fat>=0);if(!ex.length){$('#comp').innerHTML='<p class="mut">Informe o percentual de gordura (ou a gordura em kg) nas medidas para ver a divisão entre massa magra e gordura.</p>';return}const gp=goalPct(ex[ex.length-1]);$('#gpTxt').textContent=gp;$('#gpLeg').textContent=gp;const mx=Math.max(...ex.map(e=>e.weight||e.lean+e.fat))*1.04,tgt=ex[ex.length-1].lean/(1-gp/100);
   $('#comp').innerHTML=ex.map(e=>`<div class="crow"><div class="dt">${dt(e.date)}<br><b style="color:var(--ink)">${f(e.weight)} kg</b></div><div class="bar" role="img" aria-label="${f(e.lean)} kg de massa magra e ${f(e.fat)} kg de gordura"><i class="l" style="width:${e.lean/mx*100}%">${f(e.lean)} kg</i><i class="f" style="width:${e.fat/mx*100}%">${f(e.fat)} kg · ${f(e.fatPct)}%</i><em style="left:${tgt/mx*100}%"></em></div></div>`).join('')}
-function reading(ex){const b=ex[ex.length-1],a=ex[0],out=[];
-  out.push(`<p><b>Meta de referência.</b> Mantendo ${f(b.lean)} kg de massa magra, chegar a 20% de gordura significa pesar cerca de <b>${f(b.lean/0.8)} kg</b>, perdendo uns ${f(b.weight-b.lean/0.8)} kg de gordura. Uma etapa intermediária de 25% fica em ${f(b.lean/0.75)} kg.</p>`);
+function reading(ex){ex=ex.filter(e=>e.lean>0);if(!ex.length){$('#reading').innerHTML='<p>Com o percentual de gordura registrado, aqui aparece quanto do peso é gordura e qual seria o peso de referência.</p>';return}const b=ex[ex.length-1],a=ex[0],out=[],gp=goalPct(b),g1=b.lean/(1-gp/100),g2=b.lean/(1-(gp+5)/100);
+  out.push(b.weight>g1+0.5?`<p><b>Meta de referência.</b> Mantendo ${f(b.lean)} kg de massa magra, chegar a ${gp}% de gordura significa pesar cerca de <b>${f(g1)} kg</b>, perdendo uns ${f(b.weight-g1)} kg de gordura.${b.weight>g2+0.5?` Uma etapa intermediária de ${gp+5}% fica em ${f(g2)} kg.`:''}</p>`:`<p><b>Dentro da referência.</b> Seu percentual de gordura já está até ${gp}%, o limite de referência. O foco pode ser manter e ganhar massa magra.</p>`);
   if(ex.length>1){const dl=b.lean-a.lean,dw=(b.water??0)-(a.water??0);
     if(dl>0.5&&b.water!=null)out.push(`<p><b>O que é a massa magra ganha.</b> Dos ${f(dl)} kg a mais, ${f(dw)} kg (${f(dw/dl*100,0)}%) são água. Tecido magro tem por volta de 73% de água, então a proporção é coerente com ganho real de tecido.</p>`);
     for(let i=1;i<ex.length;i++){const p=ex[i-1],c=ex[i],mo=(new Date(c.date)-new Date(p.date))/2.63e9;
@@ -667,11 +671,11 @@ function derived(ex){const b=ex[ex.length-1],h=(b.height||0)/100,c=[];
   if(b.icf&&b.ecf)c.push([f(b.ecf/(b.icf+b.ecf)*100,0)+'%','Água fora das células','Mudanças grandes entre exames costumam ser hidratação, não tecido.']);
   if(b.bioAge&&b.age)c.push([sg(b.bioAge-b.age,0)+' anos','Idade biológica menos idade real','Positivo quer dizer composição típica de alguém mais velho, segundo o aparelho.']);
   $('#derived').innerHTML=c.map(tile).join('')}
-function tips(ex){const b=ex[ex.length-1],c=[];const t25=b.lean/0.75,t20=b.lean/0.8,toLose=b.weight-t20;const kc=b.kcal?(b.kcal[0]+b.kcal[1])/2:null;
+function tips(ex){const b=ex[ex.length-1],c=[];const gp=goalPct(b),lean=b.lean>0?b.lean:b.weight*0.7,t25=lean/(1-(gp+5)/100),t20=lean/(1-gp/100),toLose=b.lean>0?b.weight-t20:0;const kc=b.kcal?(b.kcal[0]+b.kcal[1])/2:null;
   const pLo=Math.min(b.weight*0.005,1),pHi=Math.min(b.weight*0.01,1);
   if(toLose>0.5){c.push([`${f(pLo)} a ${f(pHi)} kg/sem`,'Ritmo sustentável','Perder entre 0,5% e 1% do peso por semana preserva melhor a massa magra e reduz a chance de recuperar o peso depois.']);
     const w25=b.weight>t25?(b.weight-t25)/pLo:0,w20=toLose/pLo;
-    c.push([w25>0?`~${f(w25/4.35,0)} meses até 25%`:`~${f(w20/4.35,0)} meses até 20%`,'Prazo no ritmo mais calmo',(w25>0?`Até ${f(t25)} kg (25% de gordura) e cerca de ${f(w20/4.35,0)} meses até ${f(t20)} kg (20%), `:`Até ${f(t20)} kg, `)+`supondo ${f(pLo)} kg de gordura por semana e massa magra mantida.`])}
+    c.push([w25>0?`~${f(w25/4.35,0)} meses até ${gp+5}%`:`~${f(w20/4.35,0)} meses até ${gp}%`,'Prazo no ritmo mais calmo',(w25>0?`Até ${f(t25)} kg (${gp+5}% de gordura) e cerca de ${f(w20/4.35,0)} meses até ${f(t20)} kg (${gp}%), `:`Até ${f(t20)} kg, `)+`supondo ${f(pLo)} kg de gordura por semana e massa magra mantida.`])}
   if(b.tee){const def=kc?b.tee-kc:500;c.push([kc?`${f(b.kcal[0],0)} a ${f(b.kcal[1],0)} kcal`:`~${f(b.tee-500,0)} kcal`,'Calorias por dia',`Gasto estimado de ${f(b.tee,0)} kcal. Nessa faixa o déficit é de cerca de ${f(def,0)} kcal por dia, uns ${f(def*7/7700,1)} kg de gordura por semana na teoria. O corpo se adapta, então reavalie a cada exame.`])}
   c.push([b.protG?`${f(b.protG[0],0)} a ${f(b.protG[1],0)} g`:`${f(t20*1.6,0)} g`,'Proteína por dia','Proteína alta no déficit protege o músculo e dá saciedade. Divida em 3 a 5 refeições, com 30 a 50 g em cada.']);
   $('#plan').innerHTML=c.map(tile).join('');const vis=b.ref?.vfa&&b.vfa>b.ref.vfa[1];
@@ -686,7 +690,7 @@ function tips(ex){const b=ex[ex.length-1],c=[];const t25=b.lean/0.75,t20=b.lean/
 $('#gloss').innerHTML=M.map(m=>`<details><summary>${m[1]}</summary><p class="mut">${m[5]}</p></details>`).join('');
 function renderBody(){const ex=mine(),has=ex.length>0;$('#bodyAll').classList.toggle('hide',!has);$('#dropWrap').classList.toggle('hide',has);
   if(!has){$('#title').textContent='Entenda sua composição corporal, exame a exame';$('#lede').textContent='Arraste os PDFs do Evolt 360. A leitura acontece só neste navegador: nenhum arquivo é enviado para lugar algum.';return}
-  const[h,l]=headline(ex);$('#title').textContent=h;$('#lede').textContent=`${ex[ex.length-1].name} · ${l}`;
+  const[h,l]=headline(ex);$('#title').textContent=h;const nm=ex[ex.length-1].name;$('#lede').textContent=(nm&&nm!=='Eu'?nm+' · ':'')+l;
   kpis(ex);comp(ex);reading(ex);chips();bodyChart();table(ex);segments(ex);derived(ex);tips(ex)}
 $('#addBtn').addEventListener('click',()=>$('#file').click());
 $('#file').addEventListener('change',e=>{handle(e.target.files);e.target.value=''});
@@ -1071,16 +1075,20 @@ const FOODS=[['Arroz branco cozido',128,2.5,28.1,0.2,1.6,120,'4 col. sopa'],['Ar
 ['Açúcar',387,0,99.5,0,0,5,'1 col. chá'],['Café sem açúcar',3,0.2,0.5,0,0,100,'1 xícara (ml)'],['Suco de laranja natural',45,0.7,10.5,0.1,0.2,250,'1 copo (ml)'],['Refrigerante',40,0,10.3,0,0,350,'1 lata (ml)'],['Cerveja',41,0.3,3.3,0,0,350,'1 lata (ml)'],
 ['Feijoada',117,8.7,11.6,6.5,5.1,250,'1 concha grande']].map(a=>({n:a[0],k:a[1],p:a[2],c:a[3],f:a[4],fib:a[5],por:a[6],pl:a[7]}));
 const foodList=()=>st.foods.concat(FOODS);
+const isF=()=>{const e=lastEx();return /^f/i.test(e?.sex||st.prof[ME]?.sex||'M')};
+const goalPct=b=>{const r=b?.ref?.fatPct;return r&&r[1]>0?r[1]:(isF()?28:20)};
 const MEALS=['Café da manhã','Almoço','Lanche','Jantar','Ceia'];
 const lastEx=()=>{const e=mine();return e[e.length-1]||null};
 function prof(){const w=ME;let p=st.prof[w];if(!p){const e=lastEx();const male=!e||/^m/i.test(e.sex||'m');
-  p=st.prof[w]={sex:male?'M':'F',age:e?.age??30,height:e?.height??(male?173:161),weight:e?.weight??(male?72:63),act:1.55,goal:'perder'}}return p}
+  p=st.prof[w]={sex:male?'M':'F',age:e?.age??30,height:e?.height??(male?173:161),weight:e?.weight??(male?72:63),act:1.55,goal:'perder',sync:e?.date||''}}
+  const e=lastEx();if(e&&e.date>(p.sync||'')){if(e.weight>0)p.weight=e.weight;if(e.height>0)p.height=e.height;if(e.age>0)p.age=e.age;if(e.sex)p.sex=/^f/i.test(e.sex)?'F':'M';p.sync=e.date;save()}
+  return p}
 function targets(){const p=prof(),e=lastEx(),h=p.height/100,bmi=p.weight/h/h;
   const bmr=10*p.weight+6.25*p.height-5*p.age+(p.sex==='M'?5:-161);
   const tdee=bmr*p.act;const gf={perder:0.8,manter:1,ganhar:1.1}[p.goal];
   let kcal=tdee*gf,src='fórmula de Mifflin-St Jeor × atividade';
   if(p.goal==='perder'&&e?.kcal){kcal=(e.kcal[0]+e.kcal[1])/2;src='recomendação do seu relatório Evolt'}
-  const refW=e?.lean?Math.min(p.weight,e.lean/0.8):bmi>30?27*h*h:p.weight;
+  const refW=e?.lean>0?Math.min(p.weight,e.lean/(1-goalPct(e)/100)):bmi>30?27*h*h:p.weight;
   const train=p.act>=1.375;const pk=train?1.8:1.0;
   let prot=Math.min(refW*pk,kcal*0.35/4);
   const fat=Math.max(kcal*0.25/9,0.6*refW);
@@ -1128,17 +1136,22 @@ function renderDiary(){const T=targets(),S=sumF(fDay()),today=dDay===dk(Date.now
    <p>Limites do dia: açúcar livre até ${f(T.sug,0)} g, gordura saturada até ${f(T.sat,0)} g, sódio até 2 g (5 g de sal).</p>`;
   const r=st.remind;$('#rOn').value=String(r.on);$('#rEvery').value=String(r.every);$('#rFrom').value=r.from;$('#rTo').value=r.to;
   $('#refTbl').innerHTML=`<thead><tr><th>Item</th><th>Homens</th><th>Mulheres</th><th>Fonte</th></tr></thead><tbody>
-   <tr><td>Água total (bebidas + alimentos)</td><td>2,5 L/dia</td><td>2,0 L/dia</td><td class="mut">EFSA</td></tr>
-   <tr><td>Proteína, sedentário</td><td>0,8 g/kg</td><td>0,8 g/kg</td><td class="mut">RDA (IOM)</td></tr>
-   <tr><td>Proteína, quem treina</td><td>1,4 a 2,0 g/kg</td><td>1,4 a 2,0 g/kg</td><td class="mut">ISSN</td></tr>
-   <tr><td>Carboidratos</td><td>45 a 65% das kcal</td><td>45 a 65% das kcal</td><td class="mut">AMDR (IOM)</td></tr>
-   <tr><td>Gorduras totais</td><td>20 a 35% das kcal</td><td>20 a 35% das kcal</td><td class="mut">AMDR (IOM); OMS sugere até 30%</td></tr>
-   <tr><td>Gordura saturada</td><td>menos de 10% das kcal</td><td>menos de 10% das kcal</td><td class="mut">OMS</td></tr>
-   <tr><td>Açúcar livre</td><td>menos de 10% das kcal</td><td>menos de 10% das kcal</td><td class="mut">OMS</td></tr>
-   <tr><td>Fibra</td><td>14 g a cada 1.000 kcal, mín. 25 g</td><td>14 g a cada 1.000 kcal, mín. 25 g</td><td class="mut">IOM; OMS</td></tr>
-   <tr><td>Sódio</td><td>menos de 2 g (5 g de sal)</td><td>menos de 2 g (5 g de sal)</td><td class="mut">OMS</td></tr>
-   <tr><td>Frutas e hortaliças</td><td>400 g/dia ou mais</td><td>400 g/dia ou mais</td><td class="mut">OMS</td></tr></tbody>`}
-$('#prof').addEventListener('change',e=>{const p=prof(),t=e.target;if(!t.name)return;p[t.name]=t.name==='sex'||t.name==='goal'?t.value:num(t.value)??p[t.name];save();renderDiary()});
+   <tr><td data-l="Item">Água total (bebidas + alimentos)</td><td data-l="Homens">2,5 L/dia</td><td data-l="Mulheres">2,0 L/dia</td><td data-l="Fonte" class="mut">EFSA</td></tr>
+   <tr><td data-l="Item">Proteína, sedentário</td><td data-l="Homens">0,8 g/kg</td><td data-l="Mulheres">0,8 g/kg</td><td data-l="Fonte" class="mut">RDA (IOM)</td></tr>
+   <tr><td data-l="Item">Proteína, quem treina</td><td data-l="Homens">1,4 a 2,0 g/kg</td><td data-l="Mulheres">1,4 a 2,0 g/kg</td><td data-l="Fonte" class="mut">ISSN</td></tr>
+   <tr><td data-l="Item">Carboidratos</td><td data-l="Homens">45 a 65% das kcal</td><td data-l="Mulheres">45 a 65% das kcal</td><td data-l="Fonte" class="mut">AMDR (IOM)</td></tr>
+   <tr><td data-l="Item">Gorduras totais</td><td data-l="Homens">20 a 35% das kcal</td><td data-l="Mulheres">20 a 35% das kcal</td><td data-l="Fonte" class="mut">AMDR (IOM); OMS sugere até 30%</td></tr>
+   <tr><td data-l="Item">Gordura saturada</td><td data-l="Homens">menos de 10% das kcal</td><td data-l="Mulheres">menos de 10% das kcal</td><td data-l="Fonte" class="mut">OMS</td></tr>
+   <tr><td data-l="Item">Açúcar livre</td><td data-l="Homens">menos de 10% das kcal</td><td data-l="Mulheres">menos de 10% das kcal</td><td data-l="Fonte" class="mut">OMS</td></tr>
+   <tr><td data-l="Item">Fibra</td><td data-l="Homens">14 g a cada 1.000 kcal, mín. 25 g</td><td data-l="Mulheres">14 g a cada 1.000 kcal, mín. 25 g</td><td data-l="Fonte" class="mut">IOM; OMS</td></tr>
+   <tr><td data-l="Item">Sódio</td><td data-l="Homens">menos de 2 g (5 g de sal)</td><td data-l="Mulheres">menos de 2 g (5 g de sal)</td><td data-l="Fonte" class="mut">OMS</td></tr>
+   <tr><td data-l="Item">Frutas e hortaliças</td><td data-l="Homens">400 g/dia ou mais</td><td data-l="Mulheres">400 g/dia ou mais</td><td data-l="Fonte" class="mut">OMS</td></tr></tbody>`}
+const LIM={age:[14,100],height:[120,230],weight:[30,300],act:[1.2,1.725]};
+$('#prof').addEventListener('change',e=>{const p=prof(),t=e.target;if(!t.name)return;
+  if(t.name==='sex'){if(!lastEx()&&p.height===(p.sex==='M'?173:161)&&p.weight===(p.sex==='M'?72:63)){p.height=t.value==='M'?173:161;p.weight=t.value==='M'?72:63}p.sex=t.value}
+  else if(t.name==='goal')p.goal=t.value;
+  else{const v=num(t.value),l=LIM[t.name];if(v!=null&&(!l||(v>=l[0]&&v<=l[1])))p[t.name]=v}
+  save();renderDiary()});
 $('#dDate').addEventListener('change',e=>{if(e.target.value){dDay=e.target.value;renderDiary()}});
 $('#dPrev').addEventListener('click',()=>{const d=new Date(dDay+'T12:00');d.setDate(d.getDate()-1);dDay=dk(d);renderDiary()});
 $('#dNext').addEventListener('click',()=>{const d=new Date(dDay+'T12:00');d.setDate(d.getDate()+1);dDay=dk(d);renderDiary()});
@@ -1230,7 +1243,8 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;
 if(!standalone&&!instHidden()&&/iphone|ipad|ipod/i.test(navigator.userAgent)&&location.protocol==='https:'){$('#instTxt').textContent='No Safari, toque em Compartilhar e depois em "Adicionar à Tela de Início".';$('#instBtn').classList.add('hide');$('#inst').classList.remove('hide')}
 $('#instBtn').addEventListener('click',async()=>{if(!deferredInstall)return;deferredInstall.prompt();try{await deferredInstall.userChoice}catch(e){}deferredInstall=null;$('#inst').classList.add('hide')});
 $('#instX').addEventListener('click',()=>{try{localStorage.setItem('inst-x','1')}catch(e){}$('#inst').classList.add('hide')});
-$('#ano').textContent=new Date().getFullYear();ro.observe($('#chart'));ro.observe($('#exChart'));ro.observe($('#pgChart'));
+$('#ano').textContent=new Date().getFullYear();document.addEventListener('click',e=>{if(!e.target.closest('[data-man]'))return;location.hash='fichas';setTimeout(()=>{const d=$('#manDet');d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'})},80)});
+ro.observe($('#chart'));ro.observe($('#exChart'));ro.observe($('#pgChart'));
 renderAll();route();
 }
 </script>
