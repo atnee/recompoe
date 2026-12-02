@@ -130,6 +130,10 @@ tr.done .ck{background:var(--acc);color:#fff}
 .restbar .t{font:700 34px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
 .rnext{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rbtns{display:flex;gap:6px}.restbar button{min-height:44px;min-width:44px;padding:0 10px;background:#30333c}
+.restbar .big{background:var(--acc)!important;color:#fff!important;padding:0 18px;font-size:16px}.restbar.over .big{background:#141414!important;color:#ffc533!important}
+.restbar.run{border-color:var(--acc)}.restbar.run .rlab{color:#7fb2ff}
+.ck.go{background:rgba(61,139,255,.16);color:#7fb2ff}.ck.run{background:#ffc533;color:#141414;font-size:14px}
+.sets tr.running td{background:rgba(255,197,51,.1)}.sets tr.restrow.run td{color:#ffc533;font-weight:700;font-size:13px}
 .restbar.over{background:#ffc533;border-color:#ffc533;color:#141414}.restbar.over .rlab,.restbar.over .rnext{color:#3a2c00}.restbar.over button{background:rgba(0,0,0,.14);color:#141414}.restbar.over #restArc{stroke:#141414}.restbar.over .rring circle:first-child{stroke:rgba(0,0,0,.15)}
 @media(max-width:420px){.restbar{grid-template-columns:44px minmax(0,1fr);row-gap:8px}.rring{width:44px;height:44px}.rbtns{grid-column:1/-1}.rbtns button{flex:1}}
 .sets tr.restrow td{padding:2px 4px 6px;text-align:left;font-size:12px;color:var(--mut)}
@@ -321,7 +325,7 @@ tr.done .ck{background:var(--acc);color:#fff}
   </div>
   <div id="sessView" class="hide">
     <div class="shead">
-      <div><p class="mut sm" style="margin:0" id="sName"></p><div class="clock" id="elapsed">0:00</div></div>
+      <div><p class="mut sm" style="margin:0" id="sName"></p><div class="clock" id="elapsed">0:00</div><p class="mut sm" id="sHint" style="margin:2px 0 0"></p></div>
       <div id="sBody" class="bm"></div><div class="sstats" id="sStats"></div><button class="pri" id="finish2">Finalizar</button>
     </div>
     <div id="sSync"></div><div id="sess"></div>
@@ -460,12 +464,12 @@ tr.done .ck{background:var(--acc);color:#fff}
   </div>
 </section>
 </main>
-<footer class="foot"><div class="wrap">Desenvolvido por Ayrton Nascimento · <span id="ano">2026</span><br><span style="font-size:12px">Seus dados ficam só neste aparelho. O app não substitui orientação de médico, nutricionista ou educador físico.</span></div></footer>
+<footer class="foot"><div class="wrap">Desenvolvido por Ayrton Nascimento · <span id="ano">2026</span> · versão <span id="ver">2026.12.02b</span><br><span style="font-size:12px">Seus dados ficam só neste aparelho. O app não substitui orientação de médico, nutricionista ou educador físico.</span></div></footer>
 
 <div id="restbar" class="restbar hide" role="timer" aria-live="polite">
   <svg class="rring" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="none" stroke="#3a3b41" stroke-width="5"/><circle id="restArc" cx="24" cy="24" r="20" fill="none" stroke="#3d8bff" stroke-width="5" stroke-linecap="round" stroke-dasharray="125.7" stroke-dashoffset="0" transform="rotate(-90 24 24)"/></svg>
   <div class="rinfo"><span class="rlab" id="restLab">Descanso</span><span class="t" id="restT">1:30</span><span class="rnext" id="restNext"></span></div>
-  <div class="rbtns"><button data-r="-15" aria-label="Menos 15 segundos">−15</button><button data-r="15" aria-label="Mais 15 segundos">+15</button><button data-r="skip" id="restSkip">Pular</button></div>
+  <div class="rbtns" id="restBtns"></div>
 </div>
 <div id="modal" class="modal hide"><div class="mbox" id="mbox" role="dialog" aria-modal="true"></div></div>
 
@@ -758,7 +762,7 @@ $('#mbox').addEventListener('click',e=>{const t=e.target.closest('button');if(!t
   if(t.dataset.p){const n=t.dataset.p,cb=pickCb;closeModal();cb&&cb(n);return}
   if(t.dataset.x==='sumok'){closeModal();location.hash='evolucao'}
   if(t.dataset.x==='cont'){closeModal();location.hash='treinar';return}
-  if(t.dataset.x==='swap'){closeModal();delete st.drafts[ME];stopRest();startWorkout(pendingStart,true);return}});
+  if(t.dataset.x==='swap'){closeModal();delete st.drafts[ME];hideCtl();startWorkout(pendingStart,true);return}});
 $('#mbox').addEventListener('submit',e=>{if(e.target.id!=='pc')return;e.preventDefault();const n=$('#pcn').value.trim();if(!n)return;
   if(!exList().some(x=>x.n===n))st.custom.push({n,g:$('#pcg').value});save();const cb=pickCb;closeModal();cb&&cb(n)});
 
@@ -792,7 +796,7 @@ function renderTrain(){const d=draft();$('#startView').classList.toggle('hide',!
     $('#tLede').textContent=(nx&&nx.name.includes(' · ')?nx.name.split(' · ').slice(1).join(' · ')+'. ':'')+(days==null?'Nenhum treino registrado ainda. Escolha uma ficha ou comece um treino livre.':days===0?'Você já treinou hoje. Boa!':`Último treino há ${days} dia${days>1?'s':''}.`);
     $('#startList').innerHTML=R.map(r=>`<div class="card rcard ${r.id===next?'next':''}"><div class="bm sm2">${bodyFor(r.ex,120)}</div><div style="flex:1"><h3>${esc(r.name)} ${r.id===next?'<span class="pill">próximo</span>':''}</h3><div class="mg" style="margin:8px 0 0">${chipsG(r.ex)}</div><p class="mut sm" style="margin:.4em 0 0">${r.ex.length} exercícios</p></div><button class="pri" data-start="${r.id}">Iniciar</button></div>`).join('')||`<div class="card"><p class="mut" style="margin:0">Sem fichas ainda. Escolha um modelo pronto na aba Fichas (AB, ABC, ABCD ou ABCDE).</p></div>`;
     return}
-  $('#sName').textContent=d.routine||'Treino livre';setTimeout(resumeRest,0);const rr=d.rid&&routines().find(x=>x.id===d.rid);$('#sSync').innerHTML=rr&&d.sig&&sigOf(rr)!==d.sig?`<div class="instb"><div><b>A ficha ${esc(rr.name.split(' · ')[0])} mudou</b><span>Trazer as mudanças para este treino? As séries já marcadas ficam.</span></div><button class="pri" data-sync="1">Atualizar</button></div>`:'';renderStats();tick();$('#sBody').innerHTML=d.ex.length?bodyFor(d.ex.map(e=>({n:e.n,sets:e.sets.length})),130):'';
+  $('#sName').textContent=d.routine||'Treino livre';$('#sHint').textContent=d.t0?'':'O tempo começa quando você começar a primeira série.';setTimeout(ctlTick,0);const rr=d.rid&&routines().find(x=>x.id===d.rid);$('#sSync').innerHTML=rr&&d.sig&&sigOf(rr)!==d.sig?`<div class="instb"><div><b>A ficha ${esc(rr.name.split(' · ')[0])} mudou</b><span>Trazer as mudanças para este treino? As séries já marcadas ficam.</span></div><button class="pri" data-sync="1">Atualizar</button></div>`:'';renderStats();tick();$('#sBody').innerHTML=d.ex.length?bodyFor(d.ex.map(e=>({n:e.n,sets:e.sets.length})),130):'';
   $('#sess').innerHTML=d.ex.map((e,i)=>{const prev=lastSets(e.n),c=cardio(e.n),b=best(e.n);
     const hh=c?[]:exHist(e.n),hv=hh.map(x=>x.max);
     return `<div class="ex" data-i="${i}"><div class="exh"><div><h3>${esc(e.n)}</h3><span class="mut">${esc(groupOf(e.n))}${e.target?' · alvo '+esc(e.target)+' reps':''}${b.kg?` · recorde ${fk(b.kg)} kg`:''}</span></div>
@@ -801,12 +805,12 @@ function renderTrain(){const d=draft();$('#startView').classList.toggle('hide',!
       <table class="sets"><thead><tr><th>Série</th><th>Anterior</th><th>${c?'km':'kg'}</th><th>${c?'min':'Reps'}</th><th><span class="sr" aria-label="Feita">✓</span></th></tr></thead><tbody>
       ${(()=>{let k=0;return e.sets.map((s,j)=>{const lab=s.t==='W'?'W':s.t==='F'?'F':s.t==='D'?'D':String(++k);const p=prev&&prev[j];
         const R0=d.rest,isNext=R0&&R0.ni===i&&R0.nj===j;
-        const pre=isNext?`<tr class="restrow live"><td colspan="5"><span id="liveRest">⏱ Descansando</span></td></tr>`:s.done&&s.rb&&j>0?`<tr class="restrow"><td colspan="5">⏱ ${mmss(s.rb)} desde a série anterior</td></tr>`:'';
-        return pre+`<tr class="${s.done?'done':''}${isNext?' nextset':''}" data-j="${j}"><td><button class="sn ${s.t}" data-a="type" title="Tocar para mudar: normal, aquecimento (W), falha (F), drop (D)">${lab}</button></td>
+        const pre=isNext&&!s.st?`<tr class="restrow live"><td colspan="5"><span id="liveRest">⏱ Descansando</span></td></tr>`:s.done&&s.rb&&j>0?`<tr class="restrow"><td colspan="5">⏱ descansou ${mmss(s.rb)}${s.dur?` · série durou ${mmss(s.dur)}`:''}</td></tr>`:'';
+        return pre+`<tr class="${s.done?'done':''}${isNext?' nextset':''}${s.st&&!s.done?' running':''}" data-j="${j}"><td><button class="sn ${s.t}" data-a="type" title="Tocar para mudar: normal, aquecimento (W), falha (F), drop (D)">${lab}</button></td>
         <td class="prev">${p?`${fk(p.kg)} × ${p.r}`:'·'}</td>
         <td><input data-f="kg" inputmode="decimal" value="${esc(s.kg)}" placeholder="${p?esc(p.kg):''}" aria-label="Carga"></td>
         <td><input data-f="r" inputmode="numeric" value="${esc(s.r)}" placeholder="${p?esc(p.r):esc((e.target||'').split('-')[0])}" aria-label="Repetições"></td>
-        <td><button class="ck" data-a="ck" aria-label="Marcar série feita" aria-pressed="${s.done}">✓</button>${s.pr?'<span class="prb">PR</span>':''}</td></tr>`}).join('')})()}
+        <td>${s.done?`<button class="ck" data-a="ck" aria-label="Série feita (tocar para desfazer)" aria-pressed="true">✓</button>`:s.st?`<button class="ck run" data-a="ck" aria-label="Terminar série">■</button>`:`<button class="ck go" data-a="go" aria-label="Começar série">▶</button>`}${s.pr?'<span class="prb">PR</span>':''}</td></tr>${s.st&&!s.done?`<tr class="restrow live run"><td colspan="5"><span class="liveSet">▶ Série em andamento</span></td></tr>`:''}`}).join('')})()}
       </tbody></table><p class="needmsg" role="alert"></p><div class="exf"><button class="ghost" data-a="add">+ Série</button>${e.sets.length>1?'<button class="ghost" data-a="rmset">− Última série</button>':''}${!c?`<button class="restbtn" data-a="rest">⏱ Descanso ${+e.rest?mmss(+e.rest):'desligado'}</button>`:''}</div></div>`}).join('')||'<div class="card"><p class="mut" style="margin:0">Adicione o primeiro exercício.</p></div>'}
 $('#startList').addEventListener('click',e=>{const id=e.target.closest('[data-start]')?.dataset.start;if(id)startWorkout(id)});
 $('#freeBtn').addEventListener('click',()=>startWorkout(null));
@@ -816,17 +820,12 @@ $('#sSync').addEventListener('click',e=>{if(e.target.closest('[data-sync]'))sync
 $('#addEx').addEventListener('click',()=>openPicker(addExToDraft));
 $('#sess').addEventListener('input',e=>{const inp=e.target.closest('input');if(!inp)return;const d=draft(),i=+inp.closest('.ex').dataset.i,j=+inp.closest('tr').dataset.j;d.ex[i].sets[j][inp.dataset.f]=inp.value;save();renderStats()});
 $('#sess').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const d=draft(),i=+b.closest('.ex').dataset.i,ex=d.ex[i],a=b.dataset.a;
-  if(a==='ck'){const j=+b.closest('tr').dataset.j,s=ex.sets[j],p=lastSets(ex.n)?.[j];
-    if(!s.done){if(s.kg===''&&p)s.kg=p.kg;if(s.r===''){s.r=p?p.r:((ex.target||'').match(/\d+/)||[''])[0]}
-      if(num(s.r)==null){s.r='';const inp=b.closest('tr').querySelector('[data-f=r]');inp.classList.add('need');inp.placeholder='reps?';inp.focus();const m=b.closest('.ex').querySelector('.needmsg');if(m)m.textContent='Digite quantas repetições você fez e toque no ✓ de novo.';return}
-      s.kg=num(s.kg)??0;s.r=num(s.r);s.done=true;
-      if(!cardio(ex.n)&&s.t!=='W'){const bb=best(ex.n);const rm=e1(s.kg,s.r);s.pr=bb.rm>0&&rm>bb.rm||bb.kg>0&&s.kg>bb.kg;ex.sets.forEach((o,k)=>{if(k!==j&&o.pr&&e1(o.kg,o.r)<=rm&&o.kg<=s.kg)o.pr=false})}
-      const now=Date.now();if(d.lastCk&&now-d.lastCk<1200000&&!s.rb)s.rb=Math.round((now-d.lastCk)/1000);d.lastCk=now;
-      ensureAudio();if(+ex.rest>0)startRest(+ex.rest,i,j);else stopRest()}else{s.done=false;s.pr=false;delete s.rb;if(d.rest&&d.rest.ni===i)stopRest()}}
+  if(a==='go'){startSet(i,+b.closest('tr').dataset.j);return}
+  if(a==='ck'){finishSet(i,+b.closest('tr').dataset.j);return}
   else if(a==='type'){const j=+b.closest('tr').dataset.j,s=ex.sets[j],o=['N','W','F','D'];s.t=o[(o.indexOf(s.t)+1)%4]}
   else if(a==='add'){const l=ex.sets[ex.sets.length-1];ex.sets.push({...newSet(),kg:l&&l.done?l.kg:''})}
   else if(a==='rmset'){ex.sets.pop()}
-  else if(a==='rmex'){d.ex.splice(i,1)}
+  else if(a==='rmex'){d.ex.splice(i,1);if(d.rest)delete d.rest}
   else if(a==='up'){[d.ex[i-1],d.ex[i]]=[d.ex[i],d.ex[i-1]]}
   else if(a==='rest'){openRestPick(i);return}
   save();renderTrain()});
@@ -834,7 +833,7 @@ let discardArm=false;
 $('#finish').addEventListener('click',()=>finishWorkout());
 $('#finish2').addEventListener('click',()=>finishWorkout());
 $('#discard').addEventListener('click',e=>{if(!discardArm){discardArm=true;e.target.textContent='Toque de novo para descartar';setTimeout(()=>{discardArm=false;e.target.textContent='Descartar'},3000);return}
-  discardArm=false;e.target.textContent='Descartar';delete st.drafts[ME];stopRest();save();renderTrain()});
+  discardArm=false;e.target.textContent='Descartar';delete st.drafts[ME];hideCtl();save();renderTrain()});
 function finishWorkout(){const d=draft();if(!d)return;
   /* séries preenchidas mas sem ✓ também contam */
   d.ex.forEach(e=>e.sets.forEach(s=>{if(!s.done&&num(s.r)!=null){s.r=num(s.r);s.kg=num(s.kg)??0;s.done=true}}));
@@ -842,13 +841,28 @@ function finishWorkout(){const d=draft();if(!d)return;
   if(!kept.length){save();renderTrain();openModal(`<h3>Nenhuma série registrada ainda</h3><p class="mut">Preencha a carga e as repetições de pelo menos uma série (ou toque no ✓ dela) para salvar o treino. Seu treino continua aberto.</p><div style="display:grid;gap:8px;margin-top:12px"><button class="pri" data-x="close">Voltar ao treino</button></div>`);return}
   d.ex=kept;
   d.end=Date.now();const s=sessStats(d);const prs=[];d.ex.forEach(e=>e.sets.forEach(x=>{if(x.pr)prs.push(`${e.n}: ${fk(x.kg)} kg × ${x.r}`)}));
-  delete d.rest;delete d.lastCk;(st.logs[ME]=st.logs[ME]||[]).push(d);delete st.drafts[ME];stopRest();save();renderAll();
+  if(d.t0)d.start=d.t0;d.ex.forEach(e=>e.sets.forEach(s=>delete s.st));delete d.rest;delete d.lastCk;delete d.lastDone;delete d.t0;(st.logs[ME]=st.logs[ME]||[]).push(d);delete st.drafts[ME];stopRest();save();renderAll();
   openModal(`<p class="mut sm" style="margin:0">Treino concluído</p><h2>${esc(d.routine||'Treino livre')}</h2>
    <div class="sumg"><div><b>${dur(d.end-d.start)}</b><span class="mut sm">duração</span></div><div><b>${f(s.vol,0)}</b><span class="mut sm">kg de volume</span></div><div><b>${s.sets}</b><span class="mut sm">séries</span></div></div>
    ${prs.length?`<p><b style="color:var(--pr)">${prs.length} recorde${prs.length>1?'s':''} novo${prs.length>1?'s':''}</b></p><ul>${prs.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`:'<p class="mut">Sem recorde hoje. Consistência é o que faz a carga subir.</p>'}
    <div style="display:flex;gap:8px;margin-top:10px"><button class="pri" data-x="sumok">Ver evolução</button><button class="ghost" data-x="close">Fechar</button></div>`)}
-let tickT=null;function tick(){const d=draft();if(d)$('#elapsed').textContent=dur(Date.now()-d.start)}
+let tickT=null;function tick(){const d=draft();if(d)$('#elapsed').textContent=d.t0?dur(Date.now()-d.t0):'0:00'}
 tickT=setInterval(tick,1000);
+/* séries: o usuário começa e termina cada uma; o descanso começa ao terminar */
+function runningSet(d){for(let i=0;i<d.ex.length;i++){const j=d.ex[i].sets.findIndex(s=>s.st&&!s.done);if(j>=0)return[i,j]}return null}
+function startSet(i,j){const d=draft();if(!d)return;const s=d.ex[i]?.sets[j];if(!s||s.done)return;ensureAudio();
+  const rs=runningSet(d);if(rs&&!(rs[0]===i&&rs[1]===j))delete d.ex[rs[0]].sets[rs[1]].st;
+  const now=Date.now();if(!d.t0)d.t0=now;if(d.lastDone&&now-d.lastDone<1200000)s.rb=Math.round((now-d.lastDone)/1000);
+  s.st=now;delete d.rest;save();renderTrain();ctlTick()}
+function finishSet(i,j){const d=draft();if(!d)return;const ex=d.ex[i],s=ex.sets[j];if(!s)return;
+  if(s.done){s.done=false;s.pr=false;delete s.rb;delete s.dur;if(d.rest&&d.rest.ni===i)delete d.rest;save();renderTrain();ctlTick();return}
+  const p=lastSets(ex.n)?.[j];const pv=ex.sets.slice(0,j).reverse().find(x=>x.done);if(s.kg==='')s.kg=pv?pv.kg:p?p.kg:'';if(s.r===''){s.r=p?p.r:((ex.target||'').match(/\d+/)||[''])[0]}
+  if(num(s.r)==null){s.r='';save();renderTrain();const row=document.querySelector(`.ex[data-i="${i}"] tr[data-j="${j}"]`);const inp=row&&row.querySelector('[data-f=r]');if(inp){inp.classList.add('need');inp.placeholder='reps?';inp.focus()}const m=document.querySelector(`.ex[data-i="${i}"] .needmsg`);if(m)m.textContent='Digite quantas repetições você fez e termine a série de novo.';return}
+  const now=Date.now();ensureAudio();if(!d.t0)d.t0=s.st||now;
+  s.kg=num(s.kg)??0;s.r=num(s.r);s.dur=s.st?Math.round((now-s.st)/1000):null;delete s.st;s.done=true;d.lastDone=now;
+  if(!cardio(ex.n)&&s.t!=='W'){const bb=best(ex.n);const rm=e1(s.kg,s.r);s.pr=bb.rm>0&&rm>bb.rm||bb.kg>0&&s.kg>bb.kg;ex.sets.forEach((o,k)=>{if(k!==j&&o.pr&&e1(o.kg,o.r)<=rm&&o.kg<=s.kg)o.pr=false})}
+  if(+ex.rest>0)startRest(+ex.rest,i,j);else{delete d.rest;save()}
+  save();renderTrain();ctlTick()}
 /* descanso: o estado fica no treino em andamento, então sobrevive a recarregar a página */
 const mmss=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 let restI=null,actx=null;
@@ -857,25 +871,46 @@ function beep(){try{if(!actx)return;const t=actx.currentTime;[0,0.22].forEach(d=
 function nextSet(d,i,j){for(let k=j+1;k<d.ex[i].sets.length;k++)if(!d.ex[i].sets[k].done)return[i,k];for(let a=i+1;a<d.ex.length;a++){const k=d.ex[a].sets.findIndex(s=>!s.done);if(k>=0)return[a,k]}for(let a=0;a<i;a++){const k=d.ex[a].sets.findIndex(s=>!s.done);if(k>=0)return[a,k]}return null}
 function setLabel(e,k){if(e.sets[k].t==='W')return'aquecimento';let n=0;for(let x=0;x<=k;x++)if(e.sets[x].t!=='W')n++;return'série '+n}
 function startRest(sec,i,j){const d=draft();if(!d)return;const nx=nextSet(d,i,j);const now=Date.now();
-  d.rest={start:now,end:now+sec*1000,total:sec,ni:nx?nx[0]:null,nj:nx?nx[1]:null,alerted:false};save();resumeRest()}
-function stopRest(){const d=draft();if(d&&d.rest){delete d.rest;save()}clearInterval(restI);restI=null;$('#restbar').classList.add('hide');$('#restbar').classList.remove('over');document.body.classList.remove('resting');document.querySelectorAll('.restrow.live,.nextset').forEach(x=>x.classList.remove('nextset','live'))}
-function resumeRest(){const d=draft();if(!d||!d.rest)return stopRest();$('#restbar').classList.remove('hide');document.body.classList.add('resting');if(!restI)restI=setInterval(restTick,250);restTick()}
-function restTick(){const d=draft(),r=d&&d.rest;if(!r){stopRest();return}
-  const now=Date.now(),left=(r.end-now)/1000,over=left<=0;
-  const ne=r.ni!=null&&d.ex[r.ni];const p=ne?lastSets(ne.n)?.[r.nj]:null;
-  $('#restNext').textContent=ne?`Próxima: ${ne.n} · ${setLabel(ne,r.nj)}${p?` · última vez ${fk(p.kg)} kg × ${p.r}`:''}`:'Última série feita. Finalize quando quiser.';
-  $('#restbar').classList.toggle('over',over);
-  $('#restLab').textContent=over?'HORA DA PRÓXIMA SÉRIE':'DESCANSO';
-  $('#restT').textContent=over?'+'+mmss(-left):mmss(Math.ceil(left));
-  $('#restSkip').textContent=over?'Ok':'Pular';
-  $('#restArc').style.strokeDashoffset=over?0:125.7*(1-left/r.total);
-  const live=document.getElementById('liveRest');if(live){live.textContent=over?`⏱ Descanso de ${mmss(r.total)} terminado há ${mmss(-left)}: bora!`:`⏱ Descansando: faltam ${mmss(Math.ceil(left))} de ${mmss(r.total)}`;live.closest('tr').classList.toggle('over',over)}
-  if(over&&!r.alerted){r.alerted=true;save();try{navigator.vibrate&&navigator.vibrate([250,120,250,120,250])}catch(e){}beep();
-    if(document.hidden)try{if(window.Notification&&Notification.permission==='granted'){const o={body:ne?`${ne.n}, ${setLabel(ne,r.nj)}`:'Descanso terminado',icon:'icons/icon-192.png',tag:'descanso'};navigator.serviceWorker?.getRegistration?.().then(g=>g?g.showNotification('Hora da próxima série',o):new Notification('Hora da próxima série',o)).catch(()=>{})}}catch(e){}}
-  if(over&&-left>900)stopRest()}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)restTick()});
-$('#restbar').addEventListener('click',e=>{const r=e.target.dataset?.r,d=draft();if(!r||!d||!d.rest)return;if(r==='skip')return stopRest();
-  d.rest.end+=+r*1000;d.rest.total=Math.max(5,d.rest.total+ +r);if(d.rest.end>Date.now())d.rest.alerted=false;save();restTick()});
+  d.rest={start:now,end:now+sec*1000,total:sec,ni:nx?nx[0]:null,nj:nx?nx[1]:null,alerted:false};save();ctlTick()}
+function stopRest(){const d=draft();if(d&&d.rest){delete d.rest;save()}ctlTick()}
+function resumeRest(){ctlTick()}
+function restTick(){ctlTick()}
+function hideCtl(){clearInterval(restI);restI=null;$('#restbar').classList.add('hide');$('#restbar').classList.remove('over','run');document.body.classList.remove('resting')}
+let ctlBtns='';
+function setBtns(html){if(ctlBtns!==html){ctlBtns=html;$('#restBtns').innerHTML=html}}
+function ctlTick(){const d=draft();const onTrain=location.hash==='#treinar'||(location.hash===''&&d);
+  if(!d){hideCtl();return}
+  const now=Date.now(),rs=runningSet(d),r=d.rest;const bar=$('#restbar');
+  const descr=(i,j)=>{const e=d.ex[i];if(!e)return'';const p=lastSets(e.n)?.[j],s=e.sets[j];const kg=s.kg!==''?s.kg:p?.kg,rr=s.r!==''?s.r:p?.r;return`${e.n} · ${setLabel(e,j)}${kg!=null&&kg!==''?` · ${fk(kg)} kg${rr?` × ${rr}`:''}`:''}`};
+  let state=null;
+  if(rs){state='run';const s=d.ex[rs[0]].sets[rs[1]];
+    $('#restLab').textContent='SÉRIE EM ANDAMENTO';$('#restT').textContent=mmss((now-s.st)/1000);$('#restNext').textContent=descr(rs[0],rs[1]);
+    $('#restArc').style.strokeDashoffset=0;setBtns(`<button data-r="end" class="big">✓ Terminar série</button>`);
+    const ls=document.querySelector('.liveSet');if(ls)ls.textContent=`▶ Série em andamento: ${mmss((now-s.st)/1000)}`}
+  else if(r){const left=(r.end-now)/1000,over=left<=0;state=over?'over':'rest';
+    const has=r.ni!=null&&d.ex[r.ni]&&!d.ex[r.ni].sets[r.nj]?.done;
+    $('#restLab').textContent=over?'HORA DA PRÓXIMA SÉRIE':'DESCANSO';$('#restT').textContent=over?'+'+mmss(-left):mmss(Math.ceil(left));
+    $('#restNext').textContent=has?'Próxima: '+descr(r.ni,r.nj):'Última série feita. Finalize quando quiser.';
+    $('#restArc').style.strokeDashoffset=over?0:125.7*(1-left/r.total);
+    setBtns(over?(has?`<button data-r="go" class="big">▶ Começar série</button>`:`<button data-r="skip" class="big">Ok</button>`):`<button data-r="-15" aria-label="Menos 15 segundos">−15</button><button data-r="15" aria-label="Mais 15 segundos">+15</button>${has?`<button data-r="go">▶ Começar já</button>`:`<button data-r="skip">Ok</button>`}`);
+    const live=document.getElementById('liveRest');if(live){live.textContent=over?`⏱ Descanso de ${mmss(r.total)} terminado há ${mmss(-left)}: bora!`:`⏱ Descansando: faltam ${mmss(Math.ceil(left))} de ${mmss(r.total)}`;live.closest('tr').classList.toggle('over',over)}
+    if(over&&!r.alerted){r.alerted=true;save();try{navigator.vibrate&&navigator.vibrate([250,120,250,120,250])}catch(e){}beep();
+      if(document.hidden)try{if(window.Notification&&Notification.permission==='granted'){const ne=has?d.ex[r.ni]:null;const o={body:ne?`${ne.n}, ${setLabel(ne,r.nj)}`:'Descanso terminado',icon:'icons/icon-192.png',tag:'descanso'};navigator.serviceWorker?.getRegistration?.().then(g=>g?g.showNotification('Hora da próxima série',o):new Notification('Hora da próxima série',o)).catch(()=>{})}}catch(e){}}
+    if(over&&-left>900){delete d.rest;save()}}
+  else if(onTrain){const first=(()=>{for(let i=0;i<d.ex.length;i++){const k=d.ex[i].sets.findIndex(s=>!s.done);if(k>=0)return[i,k]}return null})();
+    if(first){state='idle';$('#restLab').textContent=d.t0?'PRÓXIMA SÉRIE':'PRONTO PARA COMEÇAR';$('#restT').textContent=d.t0?mmss((now-(d.lastDone||d.t0))/1000):'0:00';$('#restNext').textContent=descr(first[0],first[1]);$('#restArc').style.strokeDashoffset=125.7;
+      bar.dataset.ni=first[0];bar.dataset.nj=first[1];setBtns(`<button data-r="go" class="big">▶ Começar série</button>`)}}
+  if(!state){hideCtl();return}
+  if(state==='over'||state==='rest'){bar.dataset.ni=r.ni??'';bar.dataset.nj=r.nj??''}
+  bar.classList.remove('hide');bar.classList.toggle('over',state==='over');bar.classList.toggle('run',state==='run');document.body.classList.add('resting');
+  if(!restI)restI=setInterval(ctlTick,250)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)ctlTick()});
+addEventListener('hashchange',()=>setTimeout(ctlTick,0));
+$('#restbar').addEventListener('click',e=>{const b=e.target.closest('[data-r]');const r=b?.dataset.r,d=draft();if(!r||!d)return;const bar=$('#restbar');
+  if(r==='end'){const rs=runningSet(d);if(rs)finishSet(rs[0],rs[1]);return}
+  if(r==='go'){const ni=bar.dataset.ni,nj=bar.dataset.nj;if(ni!==''&&ni!=null){if(location.hash!=='#treinar')location.hash='treinar';startSet(+ni,+nj);setTimeout(()=>document.querySelector(`.ex[data-i="${ni}"] tr[data-j="${nj}"]`)?.scrollIntoView({behavior:'smooth',block:'center'}),120)}return}
+  if(r==='skip'){delete d.rest;save();renderTrain();ctlTick();return}
+  if(!d.rest)return;d.rest.end+=+r*1000;d.rest.total=Math.max(5,d.rest.total+ +r);if(d.rest.end>Date.now())d.rest.alerted=false;save();ctlTick()});
 /* escolher o descanso do exercício */
 let restPickI=null;
 function openRestPick(i){const d=draft();restPickI=i;const ex=d.ex[i];const hasR=d.rid&&routines().some(r=>r.id===d.rid&&r.ex.some(x=>x.n===ex.n));
@@ -1282,7 +1317,9 @@ $('#rst').addEventListener('click',()=>{try{let o=JSON.parse($('#bk').value);if(
 
 function renderAll(){renderBody();renderTrain();renderEvo();renderPresets();renderFichas();renderDiary();renderData()}
 /* instalação (PWA) */
-try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+try{if('serviceWorker' in navigator&&location.protocol==='https:'){const had=!!navigator.serviceWorker.controller;let reloaded=false;
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{});
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!reloaded){reloaded=true;location.reload()}})}}catch(e){}
 let deferredInstall=null;const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 const instHidden=()=>{try{return localStorage.getItem('inst-x')==='1'}catch(e){return false}};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;if(!instHidden()){$('#instTxt').textContent='Fica com ícone na tela inicial e funciona sem internet.';$('#instBtn').classList.remove('hide');$('#inst').classList.remove('hide')}});
