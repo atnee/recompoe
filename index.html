@@ -207,6 +207,7 @@ tr.done .ck{background:var(--acc);color:#fff}
 .spk .val{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--mut)}.spk .val strong{font:700 24px/1 "Barlow Condensed",sans-serif;color:var(--ink)}
 .up{color:var(--acc)}.dn{color:var(--fat)}
 .exspk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--s2);border-radius:12px;padding:6px 12px;margin-top:8px}.exspk svg{width:100%;height:36px;display:block}.exspk span{text-align:right;white-space:nowrap}.exspk b{display:block;font-size:14px}.exspk small{font-size:12px;color:var(--mut)}
+.sets input.need{outline:2px solid var(--fat)}.needmsg{color:var(--fat);font-size:13px;margin:4px 0 0;min-height:0}.needmsg:empty{display:none}
 .modal{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
 @media(min-width:701px){.modal{align-items:center}}
 .mbox{background:var(--s1);width:min(560px,100%);max-height:88vh;overflow:auto;border-radius:22px 22px 0 0;padding:20px}
@@ -309,7 +310,7 @@ tr.done .ck{background:var(--acc);color:#fff}
   <div id="sessView" class="hide">
     <div class="shead">
       <div><p class="mut sm" style="margin:0" id="sName"></p><div class="clock" id="elapsed">0:00</div></div>
-      <div id="sBody" class="bm"></div><div class="sstats" id="sStats"></div>
+      <div id="sBody" class="bm"></div><div class="sstats" id="sStats"></div><button class="pri" id="finish2">Finalizar</button>
     </div>
     <div id="sSync"></div><div id="sess"></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">
@@ -787,16 +788,18 @@ function renderTrain(){const d=draft();$('#startView').classList.toggle('hide',!
         <td><input data-f="kg" inputmode="decimal" value="${esc(s.kg)}" placeholder="${p?esc(p.kg):''}" aria-label="Carga"></td>
         <td><input data-f="r" inputmode="numeric" value="${esc(s.r)}" placeholder="${p?esc(p.r):esc((e.target||'').split('-')[0])}" aria-label="Repetições"></td>
         <td><button class="ck" data-a="ck" aria-label="Marcar série feita" aria-pressed="${s.done}">✓</button>${s.pr?'<span class="prb">PR</span>':''}</td></tr>`}).join('')})()}
-      </tbody></table><div class="exf"><button class="ghost" data-a="add">+ Série</button>${e.sets.length>1?'<button class="ghost" data-a="rmset">− Última série</button>':''}${!c?`<button class="ghost" data-a="rest">Descanso ${e.rest}s</button>`:''}</div></div>`}).join('')||'<div class="card"><p class="mut" style="margin:0">Adicione o primeiro exercício.</p></div>'}
+      </tbody></table><p class="needmsg" role="alert"></p><div class="exf"><button class="ghost" data-a="add">+ Série</button>${e.sets.length>1?'<button class="ghost" data-a="rmset">− Última série</button>':''}${!c?`<button class="ghost" data-a="rest">Descanso ${e.rest}s</button>`:''}</div></div>`}).join('')||'<div class="card"><p class="mut" style="margin:0">Adicione o primeiro exercício.</p></div>'}
 $('#startList').addEventListener('click',e=>{const id=e.target.closest('[data-start]')?.dataset.start;if(id)startWorkout(id)});
 $('#freeBtn').addEventListener('click',()=>startWorkout(null));
+$('#sessView').addEventListener('mousedown',e=>{if(e.target.closest('button'))e.preventDefault()});
+$('#sessView').addEventListener('click',e=>{if(e.target.closest('button')&&document.activeElement&&document.activeElement.tagName==='INPUT')document.activeElement.blur()},true);
 $('#sSync').addEventListener('click',e=>{if(e.target.closest('[data-sync]'))syncDraft()});
 $('#addEx').addEventListener('click',()=>openPicker(addExToDraft));
 $('#sess').addEventListener('input',e=>{const inp=e.target.closest('input');if(!inp)return;const d=draft(),i=+inp.closest('.ex').dataset.i,j=+inp.closest('tr').dataset.j;d.ex[i].sets[j][inp.dataset.f]=inp.value;save();renderStats()});
 $('#sess').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const d=draft(),i=+b.closest('.ex').dataset.i,ex=d.ex[i],a=b.dataset.a;
   if(a==='ck'){const j=+b.closest('tr').dataset.j,s=ex.sets[j],p=lastSets(ex.n)?.[j];
     if(!s.done){if(s.kg===''&&p)s.kg=p.kg;if(s.r===''){s.r=p?p.r:((ex.target||'').match(/\d+/)||[''])[0]}
-      if(num(s.r)==null){b.closest('tr').querySelector('[data-f=r]').focus();return}
+      if(num(s.r)==null){s.r='';const inp=b.closest('tr').querySelector('[data-f=r]');inp.classList.add('need');inp.placeholder='reps?';inp.focus();const m=b.closest('.ex').querySelector('.needmsg');if(m)m.textContent='Digite quantas repetições você fez e toque no ✓ de novo.';return}
       s.kg=num(s.kg)??0;s.r=num(s.r);s.done=true;
       if(!cardio(ex.n)&&s.t!=='W'){const bb=best(ex.n);const rm=e1(s.kg,s.r);s.pr=bb.rm>0&&rm>bb.rm||bb.kg>0&&s.kg>bb.kg;ex.sets.forEach((o,k)=>{if(k!==j&&o.pr&&e1(o.kg,o.r)<=rm&&o.kg<=s.kg)o.pr=false})}
       if(ex.rest>0)startRest(ex.rest)}else{s.done=false;s.pr=false}}
@@ -808,17 +811,22 @@ $('#sess').addEventListener('click',e=>{const b=e.target.closest('button[data-a]
   else if(a==='rest'){const o=[60,90,120,150,180,240,30,45];ex.rest=o[(o.indexOf(ex.rest)+1)%o.length]}
   save();renderTrain()});
 let discardArm=false;
+$('#finish').addEventListener('click',()=>finishWorkout());
+$('#finish2').addEventListener('click',()=>finishWorkout());
 $('#discard').addEventListener('click',e=>{if(!discardArm){discardArm=true;e.target.textContent='Toque de novo para descartar';setTimeout(()=>{discardArm=false;e.target.textContent='Descartar'},3000);return}
   discardArm=false;e.target.textContent='Descartar';delete st.drafts[ME];stopRest();save();renderTrain()});
-$('#finish').addEventListener('click',()=>{const d=draft();if(!d)return;
-  d.ex.forEach(e=>{e.sets=e.sets.filter(s=>s.done)});d.ex=d.ex.filter(e=>e.sets.length);
-  if(!d.ex.length){openModal(`<h3>Nenhuma série marcada</h3><p class="mut">Marque ao menos uma série com ✓ antes de finalizar, ou descarte o treino.</p><button class="pri" data-x="close">Ok</button>`);return}
+function finishWorkout(){const d=draft();if(!d)return;
+  /* séries preenchidas mas sem ✓ também contam */
+  d.ex.forEach(e=>e.sets.forEach(s=>{if(!s.done&&num(s.r)!=null){s.r=num(s.r);s.kg=num(s.kg)??0;s.done=true}}));
+  const kept=d.ex.map(e=>({...e,sets:e.sets.filter(s=>s.done)})).filter(e=>e.sets.length);
+  if(!kept.length){save();renderTrain();openModal(`<h3>Nenhuma série registrada ainda</h3><p class="mut">Preencha a carga e as repetições de pelo menos uma série (ou toque no ✓ dela) para salvar o treino. Seu treino continua aberto.</p><div style="display:grid;gap:8px;margin-top:12px"><button class="pri" data-x="close">Voltar ao treino</button></div>`);return}
+  d.ex=kept;
   d.end=Date.now();const s=sessStats(d);const prs=[];d.ex.forEach(e=>e.sets.forEach(x=>{if(x.pr)prs.push(`${e.n}: ${fk(x.kg)} kg × ${x.r}`)}));
   (st.logs[ME]=st.logs[ME]||[]).push(d);delete st.drafts[ME];stopRest();save();renderAll();
   openModal(`<p class="mut sm" style="margin:0">Treino concluído</p><h2>${esc(d.routine||'Treino livre')}</h2>
    <div class="sumg"><div><b>${dur(d.end-d.start)}</b><span class="mut sm">duração</span></div><div><b>${f(s.vol,0)}</b><span class="mut sm">kg de volume</span></div><div><b>${s.sets}</b><span class="mut sm">séries</span></div></div>
    ${prs.length?`<p><b style="color:var(--pr)">${prs.length} recorde${prs.length>1?'s':''} novo${prs.length>1?'s':''}</b></p><ul>${prs.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`:'<p class="mut">Sem recorde hoje. Consistência é o que faz a carga subir.</p>'}
-   <div style="display:flex;gap:8px;margin-top:10px"><button class="pri" data-x="sumok">Ver evolução</button><button class="ghost" data-x="close">Fechar</button></div>`)});
+   <div style="display:flex;gap:8px;margin-top:10px"><button class="pri" data-x="sumok">Ver evolução</button><button class="ghost" data-x="close">Fechar</button></div>`)}
 let tickT=null;function tick(){const d=draft();if(d)$('#elapsed').textContent=dur(Date.now()-d.start)}
 tickT=setInterval(tick,1000);
 /* descanso */
