@@ -225,6 +225,7 @@ tr.done .ck{background:var(--acc);color:#fff}
 .sets input.need{outline:2px solid var(--fat)}.needmsg{color:var(--fat);font-size:13px;margin:4px 0 0;min-height:0}.needmsg:empty{display:none}
 .fcats{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;margin:10px 0 4px}.fcats button{flex:none}
 .pick button span:first-child{min-width:0;overflow-wrap:anywhere}
+.lkrow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;padding:12px 0;border-top:1px solid var(--line)}.lkrow input{width:22px;height:22px;min-height:0;margin-top:2px}.lkrow b{display:block}.lkrow small{color:var(--mut);font-size:13px;line-height:1.4}
 .modal{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
 @media(min-width:701px){.modal{align-items:center}}
 .mbox{background:var(--s1);width:min(560px,100%);max-height:88vh;overflow:auto;border-radius:22px 22px 0 0;padding:20px}
@@ -328,7 +329,7 @@ tr.done .ck{background:var(--acc);color:#fff}
   <div id="sessView" class="hide">
     <div class="shead">
       <div><p class="mut sm" style="margin:0" id="sName"></p><div class="clock" id="elapsed">0:00</div><p class="mut sm" id="sHint" style="margin:2px 0 0"></p></div>
-      <div id="sBody" class="bm"></div><div class="sstats" id="sStats"></div><button class="pri" id="finish2">Finalizar</button>
+      <div id="sBody" class="bm"></div><div class="sstats" id="sStats"></div><div style="display:flex;gap:8px"><button class="ghost" id="lockBtn" aria-label="Tela de bloqueio e tela ligada">🔒 Tela</button><button class="pri" id="finish2">Finalizar</button></div>
     </div>
     <div id="sSync"></div><div id="sess"></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">
@@ -467,7 +468,7 @@ tr.done .ck{background:var(--acc);color:#fff}
   </div>
 </section>
 </main>
-<footer class="foot"><div class="wrap">Desenvolvido por Ayrton Nascimento · <span id="ano">2026</span> · versão <span id="ver">2026.12.04</span><br><span style="font-size:12px">Seus dados ficam só neste aparelho. O app não substitui orientação de médico, nutricionista ou educador físico.</span></div></footer>
+<footer class="foot"><div class="wrap">Desenvolvido por Ayrton Nascimento · <span id="ano">2026</span> · versão <span id="ver">2026.12.05</span><br><span style="font-size:12px">Seus dados ficam só neste aparelho. O app não substitui orientação de médico, nutricionista ou educador físico.</span></div></footer>
 
 <div id="restbar" class="restbar hide" role="timer" aria-live="polite">
   <svg class="rring" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="none" stroke="#3a3b41" stroke-width="5"/><circle id="restArc" cx="24" cy="24" r="20" fill="none" stroke="#3d8bff" stroke-width="5" stroke-linecap="round" stroke-dasharray="125.7" stroke-dashoffset="0" transform="rotate(-90 24 24)"/></svg>
@@ -842,6 +843,7 @@ $('#sess').addEventListener('click',e=>{const b=e.target.closest('button[data-a]
 let discardArm=false;
 $('#finish').addEventListener('click',()=>finishWorkout());
 $('#finish2').addEventListener('click',()=>finishWorkout());
+$('#lockBtn').addEventListener('click',()=>openLockCfg());
 $('#discard').addEventListener('click',e=>{if(!discardArm){discardArm=true;e.target.textContent='Toque de novo para descartar';setTimeout(()=>{discardArm=false;e.target.textContent='Descartar'},3000);return}
   discardArm=false;e.target.textContent='Descartar';delete st.drafts[ME];hideCtl();save();renderTrain()});
 function finishWorkout(){const d=draft();if(!d)return;
@@ -885,10 +887,10 @@ function startRest(sec,i,j){const d=draft();if(!d)return;const nx=nextSet(d,i,j)
 function stopRest(){const d=draft();if(d&&d.rest){delete d.rest;save()}ctlTick()}
 function resumeRest(){ctlTick()}
 function restTick(){ctlTick()}
-function hideCtl(){clearInterval(restI);restI=null;$('#restbar').classList.add('hide');$('#restbar').classList.remove('over','run');document.body.classList.remove('resting')}
+function hideCtl(){if(!draft()){try{lockSync()}catch(e){}}clearInterval(restI);restI=draft()?setInterval(ctlTick,1000):null;$('#restbar').classList.add('hide');$('#restbar').classList.remove('over','run');document.body.classList.remove('resting')}
 let ctlBtns='';
 function setBtns(html){if(ctlBtns!==html){ctlBtns=html;$('#restBtns').innerHTML=html}}
-function ctlTick(){const d=draft();const onTrain=location.hash==='#treinar'||(location.hash===''&&d);
+function ctlTick(){try{lockSync()}catch(e){}const d=draft();const onTrain=location.hash==='#treinar'||(location.hash===''&&d);
   if(!d){hideCtl();return}
   const now=Date.now(),rs=runningSet(d),r=d.rest;const bar=$('#restbar');
   const descr=(i,j)=>{const e=d.ex[i];if(!e)return'';const p=lastSets(e.n)?.[j],s=e.sets[j];const kg=s.kg!==''?s.kg:p?.kg,rr=s.r!==''?s.r:p?.r;return`${e.n} · ${setLabel(e,j)}${kg!=null&&kg!==''?` · ${fk(kg)} kg${rr?` × ${rr}`:''}`:''}`};
@@ -914,6 +916,53 @@ function ctlTick(){const d=draft();const onTrain=location.hash==='#treinar'||(lo
   if(state==='over'||state==='rest'){bar.dataset.ni=r.ni??'';bar.dataset.nj=r.nj??''}
   bar.classList.remove('hide');bar.classList.toggle('over',state==='over');bar.classList.toggle('run',state==='run');document.body.classList.add('resting');
   if(!restI)restI=setInterval(ctlTick,250)}
+/* ---------- treino sem desbloquear: tela ligada, controles de mídia e notificação ---------- */
+const LK=()=>{const c=st.lockcfg||(st.lockcfg={wake:true,notif:false});delete c.media;return c};
+let wl=null,lkKey='';
+function lkDesc(d,i,j){const e=d.ex[i];if(!e||!e.sets[j])return'';const p=lastSets(e.n)?.[j],s=e.sets[j];const kg=s.kg!==''?s.kg:p?.kg,rr=s.r!==''?s.r:p?.r;return`${e.n} · ${setLabel(e,j)}${kg!=null&&kg!==''?` · ${fk(kg)} kg${rr?` × ${rr}`:''}`:''}`}
+function lkFirst(d){for(let i=0;i<d.ex.length;i++){const k=d.ex[i].sets.findIndex(s=>!s.done);if(k>=0)return[i,k]}return null}
+function lockState(d){if(!d)return null;const now=Date.now(),rs=runningSet(d),r=d.rest;
+  if(rs){const s=d.ex[rs[0]].sets[rs[1]],el=(now-s.st)/1000;return{k:'run',key:'run'+rs,title:'Série em andamento · '+mmss(el),sub:lkDesc(d,rs[0],rs[1]),pos:el,dur:Math.max(el+1,60)}}
+  if(r){const left=(r.end-now)/1000,has=r.ni!=null&&d.ex[r.ni]&&!d.ex[r.ni].sets[r.nj]?.done,nx=has?'Próxima: '+lkDesc(d,r.ni,r.nj):'Última série feita';
+    if(left<=0)return{k:'over',key:'over'+r.end,title:'Hora da próxima série · +'+mmss(-left),sub:nx,pos:r.total,dur:r.total};
+    return{k:'rest',key:'rest'+r.end,title:'Descanso · '+mmss(Math.ceil(left)),sub:nx,pos:r.total-left,dur:r.total,end:r.end}}
+  const f0=lkFirst(d);if(f0)return{k:'idle',key:'idle'+f0,title:d.t0?'Próxima série':'Pronto para começar',sub:lkDesc(d,f0[0],f0[1])};
+  return{k:'done',key:'done',title:'Todas as séries feitas',sub:'Finalize o treino no app'}}
+function startNext(){const d=draft();if(!d)return;const r=d.rest;let t=null;if(r&&r.ni!=null&&d.ex[r.ni]&&!d.ex[r.ni].sets[r.nj]?.done)t=[r.ni,r.nj];else t=lkFirst(d);if(t)startSet(t[0],t[1])}
+function lockAction(a){const d=draft();if(!d)return;const rs=runningSet(d);
+  if(a==='primary'){if(rs)finishSet(rs[0],rs[1]);else startNext()}
+  else if(a==='end'){if(rs)finishSet(rs[0],rs[1])}
+  else if(a==='go'){if(!rs)startNext()}
+  else if(a==='plus'&&d.rest){d.rest.end+=15000;d.rest.total+=15;d.rest.alerted=false;save()}
+  ctlTick()}
+/* tela ligada */
+async function wakeOn(){if(!LK().wake||!draft()||document.hidden||wl||!('wakeLock' in navigator))return;try{wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}catch(e){wl=null}}
+function wakeOff(){try{wl&&wl.release()}catch(e){}wl=null}
+/* notificação com botões (Android) */
+async function notifShow(s){try{if(!LK().notif||!window.Notification||Notification.permission!=='granted')return;const reg=await navigator.serviceWorker?.getRegistration?.();if(!reg)return;
+  const hm=t=>new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  const A={run:[{action:'end',title:'✓ Terminar série'}],rest:[{action:'go',title:'▶ Começar já'},{action:'plus',title:'+15 s'}],over:[{action:'go',title:'▶ Começar série'}],idle:[{action:'go',title:'▶ Começar série'}],done:[]};
+  const title=s.k==='rest'?`Descanso até ${hm(s.end)}`:s.k==='run'?'Série em andamento':s.title.split(' · ')[0];
+  await reg.showNotification(title,{body:s.sub||'',tag:'treino',renotify:s.k==='over',silent:s.k!=='over',requireInteraction:true,actions:A[s.k]||[],icon:'icons/icon-192.png',badge:'icons/icon-192.png',vibrate:s.k==='over'?[250,120,250]:undefined,data:{t:'treino'}})}catch(e){}}
+async function notifClose(){try{const reg=await navigator.serviceWorker?.getRegistration?.();const ns=reg?await reg.getNotifications({tag:'treino'}):[];ns.forEach(n=>n.close())}catch(e){}}
+function lockSync(){const d=draft();const s=lockState(d);
+  if(!s){if(lkKey){wakeOff();notifClose()}lkKey='';return}
+  if(LK().wake)wakeOn();else wakeOff();
+  if(s.key!==lkKey){lkKey=s.key;notifShow(s)}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)wakeOn()});
+try{navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='treino')lockAction(e.data.action)})}catch(e){}
+/* configurações */
+function openLockCfg(){const c=LK();const sup={wake:'wakeLock' in navigator,notif:!!window.Notification&&'serviceWorker' in navigator};
+  const row=(k,t,dsc)=>`<label class="lkrow"><input type="checkbox" data-lk="${k}" ${c[k]?'checked':''} ${sup[k]?'':'disabled'}><span><b>${t}</b><small>${dsc}${sup[k]?'':' Este navegador não oferece esse recurso.'}</small></span></label>`;
+  openModal(`<h3>Treinar mexendo pouco no celular</h3><p class="sm mut" style="margin:4px 0 0">Nada aqui interfere na sua música.</p>
+   ${row('wake','Manter a tela ligada durante o treino','O celular não apaga nem bloqueia enquanto houver treino aberto. Funciona no Android e no iPhone; gasta um pouco mais de bateria.')}
+   ${row('notif','Notificação com botões (Android)','Notificação na tela de bloqueio com "Terminar série" e "Começar série" e o horário em que o descanso acaba. No iPhone os botões não aparecem.')}
+   <p class="msg" id="lkMsg"></p><button class="pri" data-x="close" style="width:100%;margin-top:6px">Pronto</button>`)}
+$('#mbox').addEventListener('change',async e=>{const k=e.target.dataset?.lk;if(!k)return;const c=LK();c[k]=e.target.checked;save();const m=$('#lkMsg');
+  if(k==='notif'&&c.notif){try{const p=await Notification.requestPermission();if(p!=='granted'){c.notif=false;e.target.checked=false;save();if(m)m.textContent='Permissão de notificação negada. Libere nas configurações do celular para usar.'}else{lkKey='';lockSync();if(m)m.textContent='Pronto: a notificação aparece durante o treino.'}}catch(_){c.notif=false;e.target.checked=false;save()}}
+  if(k==='notif'&&!c.notif)notifClose();
+  if(k==='wake'){if(c.wake)wakeOn();else wakeOff()}});
+
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)ctlTick()});
 addEventListener('hashchange',()=>setTimeout(ctlTick,0));
 $('#restbar').addEventListener('click',e=>{const b=e.target.closest('[data-r]');const r=b?.dataset.r,d=draft();if(!r||!d)return;const bar=$('#restbar');
