@@ -506,7 +506,7 @@ tr.done .ck{background:var(--ink);color:var(--on)}
   </div>
 </section>
 </main>
-<footer class="foot"><div class="wrap">Desenvolvido por Ayrton Nascimento, <span id="ano">2026</span>. Versão <span id="ver">2026.12.07</span><br><span style="font-size:12px">Seus dados ficam só neste aparelho. O app não substitui orientação de médico, nutricionista ou educador físico.</span></div></footer>
+<footer class="foot"><div class="wrap">Desenvolvido por Ayrton Nascimento, <span id="ano">2026</span>. Versão <span id="ver">2026.12.08</span><br><span style="font-size:12px">Seus dados ficam só neste aparelho. O app não substitui orientação de médico, nutricionista ou educador físico.</span></div></footer>
 
 <div id="restbar" class="restbar hide" role="timer" aria-live="polite">
   <svg class="rring" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="none" stroke="#403E38" stroke-width="5"/><circle id="restArc" cx="24" cy="24" r="20" fill="none" stroke="#F5C400" stroke-width="5" stroke-linecap="round" stroke-dasharray="125.7" stroke-dashoffset="0" transform="rotate(-90 24 24)"/></svg>
@@ -617,10 +617,15 @@ function normalize(){
   delete st.people}
 const needWho=()=>ME;
 const VIEWS=['corpo','treinar','evolucao','diario','fichas'];
-function route(){let v=location.hash.slice(1);if(!VIEWS.includes(v))v=st.drafts[ME]?'treinar':'corpo';
+let VIEW=location.hash.slice(1);
+/* navegação sem depender do # da URL: funciona também dentro de visualizadores que bloqueiam links */
+function go(v){VIEW=v;try{history.pushState(null,'','#'+v)}catch(e){}renderAll();route();scrollTo(0,0);setTimeout(()=>{try{ctlTick()}catch(e){}},0)}
+addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;const v=a.getAttribute('href').slice(1);if(!VIEWS.includes(v))return;e.preventDefault();e.stopPropagation();go(v)},true);
+addEventListener('popstate',()=>{VIEW=location.hash.slice(1);renderAll();route()});
+function route(){let v=VIEW;if(!VIEWS.includes(v))v=st.drafts[ME]?'treinar':'corpo';
   VIEWS.forEach(x=>{$('#v-'+x).classList.toggle('on',x===v);document.querySelector(`nav a[data-v="${x}"]`).setAttribute('aria-current',x===v?'page':'false')});
   if(v==='corpo')drawLine($('#chart'));if(v==='evolucao')drawLine($('#exChart'));}
-addEventListener('hashchange',()=>{renderAll();route();scrollTo(0,0)});
+addEventListener('hashchange',()=>{VIEW=location.hash.slice(1);renderAll();route();scrollTo(0,0)});
 
 /* ---------- gráfico de linha genérico ---------- */
 function drawLine(s){const c=s&&s._cfg;if(!c)return;const W=s.clientWidth,H=s.clientHeight;if(!W)return;
@@ -758,7 +763,7 @@ $('#addBtn').addEventListener('click',()=>$('#file').click());
 $('#file').addEventListener('change',e=>{handle(e.target.files);e.target.value=''});
 ['dragover','dragenter'].forEach(t=>document.addEventListener(t,e=>{e.preventDefault();$('#dropWrap').classList.add('on')}));
 ['dragleave','drop'].forEach(t=>document.addEventListener(t,e=>{e.preventDefault();if(t==='drop'||!e.relatedTarget)$('#dropWrap').classList.remove('on')}));
-document.addEventListener('drop',e=>{if(e.dataTransfer?.files?.length){location.hash='corpo';handle(e.dataTransfer.files)}});
+document.addEventListener('drop',e=>{if(e.dataTransfer?.files?.length){go('corpo');handle(e.dataTransfer.files)}});
 
 /* ================= TREINO ================= */
 const G=['Peito','Costas','Ombros','Bíceps','Tríceps','Quadríceps','Posterior','Glúteos','Panturrilha','Abdômen','Cardio'];
@@ -805,8 +810,8 @@ $('#mbox').addEventListener('click',e=>{const t=e.target.closest('button');if(!t
   if(t.dataset.x==='close')return closeModal();
   if(t.dataset.g!==undefined){pickG=t.dataset.g;pickList();return}
   if(t.dataset.p){const n=t.dataset.p,cb=pickCb;closeModal();cb&&cb(n);return}
-  if(t.dataset.x==='sumok'){closeModal();location.hash='evolucao'}
-  if(t.dataset.x==='cont'){closeModal();location.hash='treinar';return}
+  if(t.dataset.x==='sumok'){closeModal();go('evolucao')}
+  if(t.dataset.x==='cont'){closeModal();go('treinar');return}
   if(t.dataset.x==='swap'){closeModal();delete st.drafts[ME];hideCtl();startWorkout(pendingStart,true);return}});
 $('#mbox').addEventListener('submit',e=>{if(e.target.id!=='pc')return;e.preventDefault();const n=$('#pcn').value.trim();if(!n)return;
   if(!exList().some(x=>x.n===n))st.custom.push({n,g:$('#pcg').value});save();const cb=pickCb;closeModal();cb&&cb(n)});
@@ -822,7 +827,7 @@ function startWorkout(rid,force){const r=rid?routines().find(x=>x.id===rid):null
     openModal(`<h3>Você tem um treino em andamento</h3><p class="mut">${esc(d.routine||'Treino livre')}, começado há ${dur(Date.now()-d.start)}, com ${sessStats(d).sets} série(s) marcada(s).</p>
      <div style="display:grid;gap:8px;margin-top:12px"><button class="pri" data-x="cont">Continuar o treino em andamento</button><button class="ghost dang" data-x="swap">Descartar e começar ${esc(r?.name||'treino livre')}</button><button class="ghost" data-x="close">Cancelar</button></div>`);return}
   st.drafts[ME]={id:uid(),start:Date.now(),routine:r?.name||null,rid:r?.id||null,sig:r?sigOf(r):null,ex:r?r.ex.map(fromRoutine):[]};
-  editR=null;save();if(location.hash!=='#treinar')location.hash='treinar';else renderAll();if(!r)openPicker(addExToDraft)}
+  editR=null;save();if(VIEW!=='treinar')go('treinar');else renderAll();if(!r)openPicker(addExToDraft)}
 /* leva para o treino em andamento as mudanças feitas na ficha, sem perder séries já marcadas */
 const letterOf=n=>String(n||'').split(' · ')[0].trim();
 function draftRoutine(d){if(!d||!d.routine&&!d.rid)return null;return routines().find(x=>x.id===d.rid)||routines().find(x=>letterOf(x.name)===letterOf(d.routine))||null}
@@ -928,7 +933,7 @@ function restTick(){ctlTick()}
 function hideCtl(){if(!draft()){try{lockSync()}catch(e){}}clearInterval(restI);restI=draft()?setInterval(ctlTick,1000):null;$('#restbar').classList.add('hide');$('#restbar').classList.remove('over','run');document.body.classList.remove('resting')}
 let ctlBtns='';
 function setBtns(html){if(ctlBtns!==html){ctlBtns=html;$('#restBtns').innerHTML=html}}
-function ctlTick(){try{lockSync()}catch(e){}const d=draft();const onTrain=location.hash==='#treinar'||(location.hash===''&&d);
+function ctlTick(){try{lockSync()}catch(e){}const d=draft();const onTrain=VIEW==='treinar'||(VIEW===''&&d);
   if(!d){hideCtl();return}
   const now=Date.now(),rs=runningSet(d),r=d.rest;const bar=$('#restbar');
   const descr=(i,j)=>{const e=d.ex[i];if(!e)return'';const p=lastSets(e.n)?.[j],s=e.sets[j];const kg=s.kg!==''?s.kg:p?.kg,rr=s.r!==''?s.r:p?.r;return`${e.n}, ${setLabel(e,j)}${kg!=null&&kg!==''?`, ${fk(kg)} kg${rr?` × ${rr}`:''}`:''}`};
@@ -1005,7 +1010,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)ctlTick()}
 addEventListener('hashchange',()=>setTimeout(ctlTick,0));
 $('#restbar').addEventListener('click',e=>{const b=e.target.closest('[data-r]');const r=b?.dataset.r,d=draft();if(!r||!d)return;const bar=$('#restbar');
   if(r==='end'){const rs=runningSet(d);if(rs)finishSet(rs[0],rs[1]);return}
-  if(r==='go'){const ni=bar.dataset.ni,nj=bar.dataset.nj;if(ni!==''&&ni!=null){if(location.hash!=='#treinar')location.hash='treinar';startSet(+ni,+nj);setTimeout(()=>document.querySelector(`.ex[data-i="${ni}"] tr[data-j="${nj}"]`)?.scrollIntoView({behavior:'smooth',block:'center'}),120)}return}
+  if(r==='go'){const ni=bar.dataset.ni,nj=bar.dataset.nj;if(ni!==''&&ni!=null){if(VIEW!=='treinar')go('treinar');startSet(+ni,+nj);setTimeout(()=>document.querySelector(`.ex[data-i="${ni}"] tr[data-j="${nj}"]`)?.scrollIntoView({behavior:'smooth',block:'center'}),120)}return}
   if(r==='skip'){delete d.rest;save();renderTrain();ctlTick();return}
   if(!d.rest)return;d.rest.end+=+r*1000;d.rest.total=Math.max(5,d.rest.total+ +r);if(d.rest.end>Date.now())d.rest.alerted=false;save();ctlTick()});
 /* escolher o descanso do exercício */
@@ -1227,7 +1232,7 @@ $('#rList').addEventListener('input',e=>{const r=routines().find(x=>x.id===editR
 $('#rList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const R=routines();
   if(b.dataset.ra==='edit'){editR=b.dataset.id;renderFichas();return}
   if(b.dataset.ra==='go'){startWorkout(b.dataset.id);return}
-  if(b.dataset.ra==='cont'){location.hash='treinar';return}
+  if(b.dataset.ra==='cont'){go('treinar');return}
   const r=R.find(x=>x.id===editR);if(!r)return;
   if(b.dataset.ra==='ok'){editR=null;if(!r.name.trim())r.name='Treino';r.ex.forEach(e=>{e.sets=Math.min(Math.max(+e.sets||3,1),10);e.rest=e.rest!==''&&+e.rest>=0?+e.rest:(cardio(e.n)?0:90);if(!String(e.reps||'').trim())e.reps='8-12'});save();renderAll();return}
   if(b.dataset.ra==='del'){if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Toque de novo para apagar';return}st.routines[ME]=R.filter(x=>x.id!==r.id);editR=null;save();renderAll();return}
@@ -1542,7 +1547,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;
 if(!standalone&&!instHidden()&&/iphone|ipad|ipod/i.test(navigator.userAgent)&&location.protocol==='https:'){$('#instTxt').textContent='No Safari, toque em Compartilhar e depois em "Adicionar à Tela de Início".';$('#instBtn').classList.add('hide');$('#inst').classList.remove('hide')}
 $('#instBtn').addEventListener('click',async()=>{if(!deferredInstall)return;deferredInstall.prompt();try{await deferredInstall.userChoice}catch(e){}deferredInstall=null;$('#inst').classList.add('hide')});
 $('#instX').addEventListener('click',()=>{try{localStorage.setItem('inst-x','1')}catch(e){}$('#inst').classList.add('hide')});
-$('#ano').textContent=new Date().getFullYear();document.addEventListener('click',e=>{if(!e.target.closest('[data-man]'))return;location.hash='fichas';setTimeout(()=>{const d=$('#manDet');d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'})},80)});
+$('#ano').textContent=new Date().getFullYear();document.addEventListener('click',e=>{if(!e.target.closest('[data-man]'))return;go('fichas');setTimeout(()=>{const d=$('#manDet');d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'})},80)});
 ro.observe($('#chart'));ro.observe($('#exChart'));ro.observe($('#pgChart'));
 renderAll();route();
 }
