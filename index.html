@@ -278,9 +278,39 @@ tr.done .ck{background:var(--ink);color:var(--on)}
 .seg button[aria-selected=true] span{color:#4A3B00}
 .chips button[aria-pressed=true]{font-weight:700}
 .foot{letter-spacing:.1px}
+
+/* tela de entrada */
+.gate{position:fixed;inset:0;z-index:90;background:var(--bg);overflow:auto;display:flex;justify-content:center;align-items:flex-start;padding:max(48px,10vh) 20px 40px}
+.gate.hide{display:none}
+.gin{width:100%;max-width:400px}
+.gin h1{font-size:clamp(54px,14vw,76px);margin:18px 0 6px}
+.gin .gsub{color:var(--mut);margin:0 0 28px;font-size:16px}
+.gin .form{grid-template-columns:1fr;margin:0 0 10px}
+.gin input{font-size:18px}
+.gin .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.gin .row .pri{flex:1;min-height:52px;font-size:17px}
+.gin .tiny{font-size:13px;color:var(--mut);margin-top:14px}
+.gin .tape{height:10px;margin:28px 0 0;background:repeating-linear-gradient(-45deg,var(--acc) 0 9px,var(--bg) 9px 18px);opacity:.85}
+.roles{display:grid;gap:10px;margin:6px 0 4px}
+.roles button{display:block;text-align:left;background:var(--s1);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:6px;padding:16px;min-height:0}
+.roles button b{display:block;font:800 26px/1.05 "Big Shoulders Display",sans-serif;letter-spacing:.3px}
+.roles button span{display:block;color:var(--mut);font-size:14px;margin-top:4px;font-weight:400}
+.roles button[aria-pressed=true]{border-color:var(--acc);border-left-color:var(--acc);background:#2E2A1A!important;color:var(--ink)!important}
+.roles button[aria-pressed=true] b{color:var(--acc)}
+body.gated{overflow:hidden}
+html{-webkit-tap-highlight-color:transparent}
+.roles button:active{transform:translateY(1px)}
+/* aviso de erro */
+.errbar{position:fixed;left:12px;right:12px;top:12px;z-index:95;background:#3A1714;border:1px solid var(--bad);border-radius:6px;padding:12px 44px 12px 14px;font-size:14px;color:var(--ink)}
+.errbar code{font-size:12px;color:#F0B4AE;word-break:break-word}
+.errbar button{position:absolute;right:6px;top:6px;min-height:0;width:32px;height:32px;padding:0;background:transparent}
+.acct{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--line)}
+.acct p{margin:0;flex:1;min-width:180px}
 </style>
 </head>
 <body>
+<div id="gate" class="gate hide" role="dialog" aria-modal="true" aria-labelledby="gTitle"><div class="gin"><svg width="56" height="56" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="#F5C400"/><circle cx="15" cy="15" r="9.6" fill="none" stroke="#201F1C" stroke-opacity=".38" stroke-width="1.6"/><circle cx="15" cy="15" r="3.7" fill="#201F1C"/></svg><h1 id="gTitle">Recompõe</h1><p class="gsub">Composição corporal, treino e alimentação no mesmo lugar.</p><div id="gBody"></div><p class="msg" id="gMsg" role="status" aria-live="polite"></p><div class="tape" aria-hidden="true"></div></div></div>
+<div id="errbar" class="errbar hide" role="alert"></div>
 <header>
   <div class="wrap hd">
     <div class="brand"><i aria-hidden="true"><svg width="30" height="30" viewBox="0 0 30 30"><circle cx="15" cy="15" r="14" fill="#F5C400"/><circle cx="15" cy="15" r="9.6" fill="none" stroke="#201F1C" stroke-opacity=".38" stroke-width="1.6"/><circle cx="15" cy="15" r="3.7" fill="#201F1C"/></svg></i>Recompõe</div>
@@ -497,7 +527,7 @@ tr.done .ck{background:var(--ink);color:var(--on)}
     <details id="manDet"><summary>Adicionar medidas à mão (peso, % de gordura, cintura)</summary>
       <form id="manual"><div class="form" id="mform"></div><button class="pri" type="submit">Salvar exame</button> <span class="msg" id="mmsg"></span></form>
     </details>
-    <div class="card" style="margin:14px 0"><h3>Backup na nuvem</h3><div id="cloud"></div></div>
+    <div class="card" style="margin:14px 0"><h3>Conta e backup</h3><div id="cloud"></div></div>
     <details><summary>Backup em texto: copiar ou restaurar</summary>
       <p class="sm mut">Inclui exames, fichas, treinos, água e alimentação. Ao restaurar, os dados são somados aos atuais.</p>
       <textarea id="bk" aria-label="Backup em texto"></textarea>
@@ -506,7 +536,7 @@ tr.done .ck{background:var(--ink);color:var(--on)}
   </div>
 </section>
 </main>
-<footer class="foot"><div class="wrap">Desenvolvido por Ayrton Nascimento, <span id="ano">2026</span>. Versão <span id="ver">2026.12.08</span><br><span style="font-size:12px">Seus dados ficam só neste aparelho. O app não substitui orientação de médico, nutricionista ou educador físico.</span></div></footer>
+<footer class="foot"><div class="wrap">Desenvolvido por Ayrton Nascimento, <span id="ano">2026</span>. Versão <span id="ver">2026.12.08-2</span><br><span style="font-size:12px">Seus dados ficam só neste aparelho. O app não substitui orientação de médico, nutricionista ou educador físico.</span></div></footer>
 
 <div id="restbar" class="restbar hide" role="timer" aria-live="polite">
   <svg class="rring" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="none" stroke="#403E38" stroke-width="5"/><circle id="restArc" cx="24" cy="24" r="20" fill="none" stroke="#F5C400" stroke-width="5" stroke-linecap="round" stroke-dasharray="125.7" stroke-dashoffset="0" transform="rotate(-90 24 24)"/></svg>
@@ -619,13 +649,14 @@ const needWho=()=>ME;
 const VIEWS=['corpo','treinar','evolucao','diario','fichas'];
 let VIEW=location.hash.slice(1);
 /* navegação sem depender do # da URL: funciona também dentro de visualizadores que bloqueiam links */
-function go(v){VIEW=v;try{history.pushState(null,'','#'+v)}catch(e){}renderAll();route();scrollTo(0,0);setTimeout(()=>{try{ctlTick()}catch(e){}},0)}
+function go(v){VIEW=v;try{history.pushState(null,'','#'+v)}catch(e){}route();renderAll();route();scrollTo(0,0);setTimeout(()=>{try{ctlTick()}catch(e){}},0)}
 addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;const v=a.getAttribute('href').slice(1);if(!VIEWS.includes(v))return;e.preventDefault();e.stopPropagation();go(v)},true);
-addEventListener('popstate',()=>{VIEW=location.hash.slice(1);renderAll();route()});
+addEventListener('popstate',()=>{VIEW=location.hash.slice(1);route();renderAll();route()});
 function route(){let v=VIEW;if(!VIEWS.includes(v))v=st.drafts[ME]?'treinar':'corpo';
   VIEWS.forEach(x=>{$('#v-'+x).classList.toggle('on',x===v);document.querySelector(`nav a[data-v="${x}"]`).setAttribute('aria-current',x===v?'page':'false')});
-  if(v==='corpo')drawLine($('#chart'));if(v==='evolucao')drawLine($('#exChart'));}
-addEventListener('hashchange',()=>{VIEW=location.hash.slice(1);renderAll();route();scrollTo(0,0)});
+  try{if(v==='corpo')drawLine($('#chart'));if(v==='evolucao')drawLine($('#exChart'))}catch(e){showErr('gráfico',e)}}
+addEventListener('hashchange',()=>{VIEW=location.hash.slice(1);route();renderAll();route();scrollTo(0,0)});
+addEventListener('error',e=>showErr('script',e.error||e.message));addEventListener('unhandledrejection',e=>showErr('tarefa',e.reason||e));
 
 /* ---------- gráfico de linha genérico ---------- */
 function drawLine(s){const c=s&&s._cfg;if(!c)return;const W=s.clientWidth,H=s.clientHeight;if(!W)return;
@@ -1448,7 +1479,7 @@ const cloudReady=()=>!!(SB_URL&&SB_KEY&&window.supabase&&window.supabase.createC
 async function sbInit(){if(!cloudReady())return null;
   if(!sb){sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'recompoe-auth'}});
     try{const {data}=await sb.auth.getSession();sbUser=data?.session?.user||null}catch(e){sbUser=null}
-    sb.auth.onAuthStateChange((_e,s)=>{sbUser=s?.user||null;renderCloud()})}
+    sb.auth.onAuthStateChange((_e,s)=>{sbUser=s?.user||null;try{renderCloud()}catch(e){}try{gateRender()}catch(e){}})}
   return sb}
 const iso=t=>new Date(+t).toISOString();
 const nOrNull=v=>{const n=num(v);return n==null||!isFinite(n)?null:n};
@@ -1508,12 +1539,13 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&st.cloud?.
 function renderCloud(){const box=$('#cloud');if(!box)return;
   if(!cloudReady()){box.innerHTML=`<p class="mut sm" style="margin:0">O backup na nuvem ainda não foi configurado neste app.</p>`;return}
   const c=st.cloud,last=c.last?new Date(c.last).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):null;
-  if(c.on&&sbUser){box.innerHTML=`<p style="margin:0"><b style="color:var(--grn)">Backup ligado</b> para ${esc(sbUser.email||'')}</p><p class="sm mut">${last?'Último backup: '+last+'.':'Ainda sem backup.'} Cada mudança é enviada alguns segundos depois.</p>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pri" data-c="now">Fazer backup agora</button><button class="ghost" data-c="pull">Trazer da nuvem</button><button class="ghost" data-c="off">Desligar backup</button><button class="ghost dang" data-c="del">Excluir meus dados da nuvem</button></div><p class="msg" id="cMsg" role="status"></p>`;return}
-  if(sbUser){box.innerHTML=`<p style="margin:0">Conectado como <b>${esc(sbUser.email||'')}</b>.</p>
+const acct=()=>{const t=roleOf();return `<div class="acct"><p>Conectado como <b>${esc(sbUser.email||'')}</b>${t?`, perfil <b>${t==='profissional'?'profissional':'aluno'}</b>`:''}.</p><button class="ghost" data-c="role">Trocar perfil</button><button class="ghost" data-c="out">Sair</button></div>${t==='profissional'?'<p class="sm mut" style="margin:0 0 12px">Área do profissional: em breve você vai poder montar fichas e enviar direto para os seus alunos.</p>':''}`};
+  if(c.on&&sbUser){box.innerHTML=acct()+`<p style="margin:0"><b style="color:var(--grn)">Backup ligado</b> para ${esc(sbUser.email||'')}</p><p class="sm mut">${last?'Último backup: '+last+'.':'Ainda sem backup.'} Cada mudança é enviada alguns segundos depois.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pri" data-c="now">Fazer backup agora</button><button class="ghost" data-c="pull">Trazer da nuvem</button><button class="ghost" data-c="off">Desligar backup</button><button class="ghost dang" data-c="del">Excluir minha conta e os dados da nuvem</button></div><p class="msg" id="cMsg" role="status"></p>`;return}
+  if(sbUser){box.innerHTML=acct()+`<p style="margin:0">Backup na nuvem: <b>desligado</b>.</p>
     <label class="sm" style="display:flex;gap:10px;align-items:flex-start;margin:12px 0"><input type="checkbox" id="cConsent" style="min-height:0;width:22px;height:22px;flex:none;margin-top:2px"> <span>Autorizo o Recompõe a guardar no servidor os meus dados de saúde e de treino (exames, peso, composição corporal, treinos, água e alimentação) para backup e uso em outros aparelhos. Posso desligar o backup e excluir esses dados a qualquer momento por esta tela.</span></label>
     <p class="sm mut">Se você já tem backup de outro aparelho, os dados da nuvem são juntados aos deste.</p>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pri" data-c="on">Ligar backup</button><button class="ghost" data-c="out">Sair</button></div><p class="msg" id="cMsg" role="status"></p>`;return}
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pri" data-c="on">Ligar backup</button></div><p class="msg" id="cMsg" role="status"></p>`;return}
   box.innerHTML=`<p class="sm mut" style="margin:0 0 10px">Opcional. Sem isso, tudo continua guardado só neste aparelho. Com o backup, seus dados ficam salvos na nuvem e você pode usar em outro celular.</p>
     ${otpEmail?`<p class="sm">Enviamos um código para <b>${esc(otpEmail)}</b>. Digite abaixo.</p><div class="form" style="margin:0"><label>Código<input id="cCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10"></label></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="pri" data-c="verify">Entrar</button><button class="ghost" data-c="back">Trocar e-mail</button></div>`
@@ -1530,13 +1562,72 @@ $('#cloud').addEventListener('click',async e=>{const b=e.target.closest('[data-c
   if(a==='now'){clearTimeout(cloudTimer);await cloudSync(false);return}
   if(a==='pull'){cloudMsg('Trazendo da nuvem...');const n=mergeBackup(fromRows(await pullAll()));normalize();saveLocal();renderAll();cloudMsg(`${n} item(ns) trazido(s) da nuvem.`);return}
   if(a==='off'){st.cloud.on=false;saveLocal();renderCloud();cloudMsg('Backup desligado. O que já está na nuvem continua lá até você excluir.');return}
-  if(a==='out'){await sb.auth.signOut();sbUser=null;st.cloud.on=false;saveLocal();renderCloud();return}
+  if(a==='out'){if(b.dataset.arm!=='1'&&gateOn()){b.dataset.arm='1';b.textContent='Toque de novo para sair';return}if(gateOn())return signOutAll();await sb.auth.signOut();sbUser=null;st.cloud.on=false;saveLocal();renderCloud();return}
+  if(a==='role'){gRole=roleOf();const g=$('#gate');g.classList.remove('hide');document.body.classList.add('gated');const bd=$('#gBody');
+    bd.innerHTML=`<p style="margin:0 0 12px">Como você vai usar o Recompõe?</p><div class="roles" role="group" aria-label="Tipo de uso">${Object.entries(ROLES).map(([k,[t,d]])=>`<button type="button" data-role="${k}" aria-pressed="${gRole===k}"><b>${t}</b><span>${d}</span></button>`).join('')}</div><div class="row"><button class="pri" data-g="role">Salvar</button><button class="ghost" data-g="cancel">Cancelar</button></div>`;return}
   if(a==='del'){if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Toque de novo: apaga tudo da nuvem, sem volta';return}
-    cloudMsg('Excluindo...');await sbOk(sb.rpc('excluir_minha_conta'));try{await sb.auth.signOut()}catch(_){}sbUser=null;st.cloud={on:false,last:null,consent:null,email:''};saveLocal();renderCloud();cloudMsg('Seus dados foram excluídos da nuvem. Os deste aparelho continuam aqui.');return}
+    cloudMsg('Excluindo...');await sbOk(sb.rpc('excluir_minha_conta'));try{await sb.auth.signOut()}catch(_){}sbUser=null;st.cloud={on:false,last:null,consent:null,email:''};st.conta=null;saveLocal();renderCloud();cloudMsg('Seus dados foram excluídos da nuvem. Os deste aparelho continuam aqui.');try{gateRender()}catch(_){}return}
   }catch(err){b.disabled=false;cloudMsg(err.message?`Erro: ${err.message}`:'Algo deu errado. Tente de novo.')}});
 sbInit().then(()=>{renderCloud();if(st.cloud.on)scheduleCloud()});
 
-function renderAll(){renderBody();renderTrain();renderEvo();renderPresets();renderFichas();renderDiary();renderData();try{renderCloud()}catch(e){}}
+function showErr(where,e){try{console.error(where,e);const b=$('#errbar');if(!b)return;const m=(e&&(e.message||e.reason&&e.reason.message))||String(e);
+  b.innerHTML=`Uma parte do app deu erro (${esc(where)}). O resto continua funcionando. Se repetir, mande um print disto para o desenvolvedor.<br><code>${esc(m).slice(0,240)}</code><button type="button" aria-label="Fechar aviso">✕</button>`;b.classList.remove('hide');b.querySelector('button').onclick=()=>b.classList.add('hide')}catch(_){}}
+/* ---------- tela de entrada (login obrigatório quando a nuvem está configurada) ---------- */
+const ROLES={aluno:['Sou aluno','Registro meus treinos, exames e alimentação.'],profissional:['Sou profissional','Acompanho alunos. Em breve: montar fichas e enviar para eles.']};
+const roleOf=()=>sbUser?.user_metadata?.tipo||st.conta?.tipo||'';
+let gStep='email',gEmail='',gRole='',gCool=0,gTimer=null;
+const gateOn=()=>cloudReady()&&(!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)||/[?&]gate=1/.test(location.search));
+function gMsg(t){const m=$('#gMsg');if(m)m.textContent=t}
+function authErr(e){const m=(e&&(e.message||e.msg))||'';
+  if(/only request this after (\d+)/i.test(m))return 'Espere '+m.match(/after (\d+)/i)[1]+' segundos para pedir outro código.';
+  if(/rate limit/i.test(m))return 'Muitos pedidos seguidos. Espere alguns minutos e tente de novo.';
+  if(/not authorized/i.test(m))return 'O envio de e-mails do app ainda não está liberado para este endereço.';
+  if(/expired|invalid/i.test(m))return 'Código errado ou vencido. Confira o último e-mail ou peça outro código.';
+  if(/fetch|network/i.test(m))return 'Sem conexão com o servidor. Confira a internet e tente de novo.';
+  return m?'Não deu certo: '+m:'Não deu certo. Tente de novo.'}
+function needGate(){if(!gateOn())return false;if(sbUser)return !roleOf();if(!navigator.onLine&&st.conta?.email)return false;return true}
+function gateRender(){const g=$('#gate');if(!g)return;const show=needGate();g.classList.toggle('hide',!show);document.body.classList.toggle('gated',show);if(!show)return;
+  const b=$('#gBody');
+  if(sbUser){gRole=gRole||roleOf();
+    b.innerHTML=`<p style="margin:0 0 12px">Entrou como <b>${esc(sbUser.email||'')}</b>. Como você vai usar o Recompõe?</p>
+      <div class="roles" role="group" aria-label="Tipo de uso">${Object.entries(ROLES).map(([k,[t,d]])=>`<button type="button" data-role="${k}" aria-pressed="${gRole===k}"><b>${t}</b><span>${d}</span></button>`).join('')}</div>
+      <div class="row"><button class="pri" data-g="role">Continuar</button></div><p class="tiny">Dá para trocar depois, em Fichas.</p>`;return}
+  if(!navigator.onLine){b.innerHTML=`<p>Sem internet. Para entrar pela primeira vez neste aparelho, conecte-se e toque em tentar de novo.</p><div class="row"><button class="pri" data-g="retry">Tentar de novo</button></div>`;return}
+  if(gStep==='code'){b.innerHTML=`<p style="margin:0 0 12px">Enviamos um código para <b>${esc(gEmail)}</b>. Pode levar até um minuto; confira também o spam.</p>
+      <div class="form"><label>Código do e-mail<input id="gCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="000000"></label></div>
+      <div class="row"><button class="pri" data-g="verify">Entrar</button></div>
+      <div class="row"><button class="ghost" data-g="resend" ${gCool>0?'disabled':''}>${gCool>0?`Reenviar em ${gCool} s`:'Reenviar código'}</button><button class="ghost" data-g="back">Trocar e-mail</button></div>`;
+    setTimeout(()=>$('#gCode')?.focus(),30);return}
+  b.innerHTML=`<div class="form"><label>Seu e-mail<input id="gEmail" type="email" autocomplete="email" inputmode="email" value="${esc(gEmail||st.cloud?.email||'')}" placeholder="voce@exemplo.com"></label></div>
+    <div class="row"><button class="pri" data-g="send">Receber código</button></div><p class="tiny">Sem senha: para entrar, você recebe um código no e-mail. Seus dados continuam guardados neste aparelho; o backup na nuvem é opcional.</p>`;
+  setTimeout(()=>$('#gEmail')?.focus(),30)}
+function gCooldown(){gCool=60;clearInterval(gTimer);gTimer=setInterval(()=>{gCool--;const r=document.querySelector('[data-g=resend]');if(r){r.disabled=gCool>0;r.textContent=gCool>0?`Reenviar em ${gCool} s`:'Reenviar código'}if(gCool<=0)clearInterval(gTimer)},1000)}
+async function gSend(btn){const em=(($('#gEmail')?.value)||gEmail||'').trim().toLowerCase();if(!/^\S+@\S+\.\S+$/.test(em)){gMsg('Digite um e-mail válido.');return}
+  btn.disabled=true;gMsg('Enviando...');await sbInit();
+  try{await sbOk(sb.auth.signInWithOtp({email:em,options:{shouldCreateUser:true}}));gEmail=em;st.cloud.email=em;saveLocal();gStep='code';gCooldown();gMsg('');gateRender()}
+  catch(e){btn.disabled=false;gMsg(authErr(e))}}
+$('#gate').addEventListener('click',async e=>{const r=e.target.closest('[data-role]');if(r){gRole=r.dataset.role;document.querySelectorAll('[data-role]').forEach(x=>x.setAttribute('aria-pressed',x===r));gMsg('');return}
+  const b=e.target.closest('[data-g]');if(!b)return;const a=b.dataset.g;
+  if(a==='send'||a==='resend')return gSend(b);
+  if(a==='back'){gStep='email';gMsg('');gateRender();return}
+  if(a==='retry'){gateRender();return}
+  if(a==='cancel'){gMsg('');gateRender();return}
+  if(a==='verify'){const code=($('#gCode').value||'').replace(/\D/g,'');if(code.length<6){gMsg('Digite o código que chegou no e-mail.');return}
+    b.disabled=true;gMsg('Conferindo...');
+    try{const d=await sbOk(sb.auth.verifyOtp({email:gEmail,token:code,type:'email'}));sbUser=d?.user||d?.session?.user||sbUser;gStep='email';gMsg('');
+      st.conta={email:sbUser?.email||gEmail,tipo:roleOf()};saveLocal();gateRender();renderAll()}
+    catch(err){b.disabled=false;gMsg(authErr(err))}return}
+  if(a==='role'){if(!gRole){gMsg('Escolha uma das opções.');return}b.disabled=true;gMsg('Salvando...');
+    try{const d=await sbOk(sb.auth.updateUser({data:{tipo:gRole}}));if(d?.user)sbUser=d.user;st.conta={email:sbUser?.email||'',tipo:gRole};saveLocal();gMsg('');gateRender();renderAll()}
+    catch(err){b.disabled=false;gMsg(authErr(err))}}});
+$('#gate').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const id=e.target.id;if(id==='gEmail')document.querySelector('[data-g=send]')?.click();if(id==='gCode')document.querySelector('[data-g=verify]')?.click()});
+addEventListener('online',()=>{try{gateRender()}catch(e){}});addEventListener('offline',()=>{try{gateRender()}catch(e){}});
+async function gateInit(){if(!gateOn())return;if(needGateQuick())$('#gate').classList.remove('hide');try{await sbInit()}catch(e){}
+  if(sbUser){st.conta={email:sbUser.email||'',tipo:roleOf()};saveLocal()}gateRender()}
+function needGateQuick(){return !(st.conta&&st.conta.email&&st.conta.tipo)}
+async function signOutAll(){try{await sb.auth.signOut()}catch(e){}sbUser=null;st.cloud.on=false;st.conta=null;gStep='email';gRole='';saveLocal();renderCloud();gateRender()}
+
+function renderAll(){for(const [n,f] of [['corpo',renderBody],['treinar',renderTrain],['evolução',renderEvo],['modelos',renderPresets],['fichas',renderFichas],['diário',renderDiary],['dados',renderData],['conta',renderCloud]]){try{f()}catch(e){showErr(n,e)}}}
 /* instalação (PWA) */
 try{if('serviceWorker' in navigator&&location.protocol==='https:'){const had=!!navigator.serviceWorker.controller;let reloaded=false;
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{});
@@ -1549,7 +1640,7 @@ $('#instBtn').addEventListener('click',async()=>{if(!deferredInstall)return;defe
 $('#instX').addEventListener('click',()=>{try{localStorage.setItem('inst-x','1')}catch(e){}$('#inst').classList.add('hide')});
 $('#ano').textContent=new Date().getFullYear();document.addEventListener('click',e=>{if(!e.target.closest('[data-man]'))return;go('fichas');setTimeout(()=>{const d=$('#manDet');d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'})},80)});
 ro.observe($('#chart'));ro.observe($('#exChart'));ro.observe($('#pgChart'));
-renderAll();route();
+route();renderAll();route();gateInit();
 }
 </script>
 </body>

@@ -34,3 +34,7 @@ No plano gratuito, o projeto é pausado depois de uma semana sem uso e não tem 
 ## O que fica no banco
 
 `perfis`, `exames`, `exercicios_proprios`, `fichas`, `fichas_exercicios`, `treinos`, `series`, `agua`, `alimentos_proprios` e `refeicoes`, todas ligadas ao usuário. A função `excluir_minha_conta()` apaga o usuário e, em cascata, todos os dados dele; o botão "Excluir meus dados da nuvem" do app chama essa função.
+
+## Login e tipo de uso
+
+O app abre numa tela de entrada: a pessoa digita o e-mail, recebe o código e, no primeiro acesso, escolhe se é **aluno** ou **profissional**. Essa escolha fica no próprio usuário do Supabase (`user_metadata.tipo`), sem tabela nova. Entrar não liga o backup: os dados continuam no aparelho até a pessoa autorizar o envio em Fichas > Conta e backup. Quando o professor passar a enviar fichas para alunos, o vínculo entre os dois ganha tabela própria com regras de acesso.
