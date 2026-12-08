@@ -536,7 +536,7 @@ html{-webkit-tap-highlight-color:transparent}
   </div>
 </section>
 </main>
-<footer class="foot"><div class="wrap">Desenvolvido por Ayrton Nascimento, <span id="ano">2026</span>. Versão <span id="ver">2026.12.08-2</span><br><span style="font-size:12px">Seus dados ficam só neste aparelho. O app não substitui orientação de médico, nutricionista ou educador físico.</span></div></footer>
+<footer class="foot"><div class="wrap">Desenvolvido por Ayrton Nascimento, <span id="ano">2026</span>. Versão <span id="ver">2026.12.08-3</span><br><span style="font-size:12px">Seus dados ficam só neste aparelho. O app não substitui orientação de médico, nutricionista ou educador físico.</span></div></footer>
 
 <div id="restbar" class="restbar hide" role="timer" aria-live="polite">
   <svg class="rring" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="none" stroke="#403E38" stroke-width="5"/><circle id="restArc" cx="24" cy="24" r="20" fill="none" stroke="#F5C400" stroke-width="5" stroke-linecap="round" stroke-dasharray="125.7" stroke-dashoffset="0" transform="rotate(-90 24 24)"/></svg>
@@ -644,7 +644,16 @@ function normalize(){
       else if(!o[ME])o[ME]=v;
       delete o[key]}
     st[k]=o}
-  delete st.people}
+  delete st.people;cleanEx()}
+/* dados antigos ou vindos de backup podem ter buracos (null) nas listas de exercícios e séries */
+function cleanEx(){const fixSets=e=>{e.sets=Array.isArray(e.sets)?e.sets.filter(s=>s&&typeof s==='object'):[]};
+  const fixList=a=>Array.isArray(a)?a.filter(e=>e&&typeof e==='object'):[];
+  const d=st.drafts&&st.drafts[ME];
+  if(d){if(typeof d!=='object')delete st.drafts[ME];else{d.ex=fixList(d.ex);d.ex.forEach(fixSets);
+    const ok=(i,j)=>i!=null&&d.ex[i]&&(j==null||d.ex[i].sets[j]);
+    if(d.rest&&!(d.rest.ni==null||ok(d.rest.ni,d.rest.nj)))d.rest.ni=d.rest.nj=null;}}
+  if(st.logs&&Array.isArray(st.logs[ME]))st.logs[ME]=st.logs[ME].filter(l=>l&&typeof l==='object').map(l=>{l.ex=fixList(l.ex);l.ex.forEach(fixSets);return l});
+  if(st.routines&&Array.isArray(st.routines[ME]))st.routines[ME]=st.routines[ME].filter(r=>r&&typeof r==='object').map(r=>{r.ex=fixList(r.ex);return r})}
 const needWho=()=>ME;
 const VIEWS=['corpo','treinar','evolucao','diario','fichas'];
 let VIEW=location.hash.slice(1);
@@ -1570,7 +1579,7 @@ $('#cloud').addEventListener('click',async e=>{const b=e.target.closest('[data-c
   }catch(err){b.disabled=false;cloudMsg(err.message?`Erro: ${err.message}`:'Algo deu errado. Tente de novo.')}});
 sbInit().then(()=>{renderCloud();if(st.cloud.on)scheduleCloud()});
 
-function showErr(where,e){try{console.error(where,e);const b=$('#errbar');if(!b)return;const m=(e&&(e.message||e.reason&&e.reason.message))||String(e);
+function showErr(where,e){try{console.error(where,e);const b=$('#errbar');if(!b)return;const m=((e&&(e.message||e.reason&&e.reason.message))||String(e))+(e&&e.stack?' @ '+((String(e.stack).split('\n').find(l=>/\d+:\d+/.test(l))||'').replace(/.*\/(?=[^\/]*:\d+:\d+)/,'').trim()):'');
   b.innerHTML=`Uma parte do app deu erro (${esc(where)}). O resto continua funcionando. Se repetir, mande um print disto para o desenvolvedor.<br><code>${esc(m).slice(0,240)}</code><button type="button" aria-label="Fechar aviso">✕</button>`;b.classList.remove('hide');b.querySelector('button').onclick=()=>b.classList.add('hide')}catch(_){}}
 /* ---------- tela de entrada (login obrigatório quando a nuvem está configurada) ---------- */
 const ROLES={aluno:['Sou aluno','Registro meus treinos, exames e alimentação.'],profissional:['Sou profissional','Acompanho alunos. Em breve: montar fichas e enviar para eles.']};
