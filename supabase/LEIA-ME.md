@@ -15,15 +15,15 @@ O backup é opcional. Quem não liga continua com tudo só no próprio celular. 
    <p>Se você não pediu, ignore este e-mail.</p>
    ```
 
-5. Em **Project Settings > API**, copie a **Project URL** e a chave **anon public**.
+5. Em **Project Settings > API**, copie a **Project URL** e a chave **publishable** (em projetos antigos, **anon public**).
 6. Coloque os dois valores no arquivo `config.js` da raiz do repositório:
 
    ```js
    window.RECOMPOE_SB_URL = 'https://SEU-PROJETO.supabase.co';
-   window.RECOMPOE_SB_KEY = 'a chave anon public';
+   window.RECOMPOE_SB_KEY = 'sb_publishable_...';
    ```
 
-   A chave anon pode ficar pública: as regras do banco (Row Level Security, no `schema.sql`) só deixam cada pessoa ler e gravar as próprias linhas. Nunca coloque no site a chave **service_role**.
+   A chave publishable (ou anon) pode ficar pública: as regras do banco (Row Level Security, no `schema.sql`) só deixam cada pessoa ler e gravar as próprias linhas. Nunca coloque no site a chave **secret** (ou **service_role**).
 
 ## Antes de divulgar
 
