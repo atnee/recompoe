@@ -23,6 +23,10 @@ Depois de instalado, o app abre em tela cheia, com ícone próprio, e funciona s
 
 Substitua o `index.html` no repositório (Add file > Upload files). O app instalado pega a versão nova na próxima vez que for aberto com internet.
 
+## Vídeos dos exercícios
+
+O botão *Ver como faz* abre o vídeo no player oficial do YouTube, só quando a pessoa toca. Os vídeos são dos canais creditados na tela e ficam na lista `VID`, no `index.html`. Em *Usar outro vídeo* dá para trocar por qualquer link do YouTube; o que o professor escolher vai junto com a ficha.
+
 ## Lembretes de água
 
 Toque em *Diário > Lembretes de água > Testar lembrete* e autorize as notificações. Os lembretes aparecem enquanto o app está aberto ou minimizado há pouco tempo. No iPhone, notificações só funcionam com o app instalado na tela inicial.
