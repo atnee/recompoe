@@ -2,7 +2,7 @@
 
 App pessoal de bioimpedância (Evolt 360), treino com carga, água e alimentação. Funciona no navegador e pode ser instalado na tela inicial do Android e do iPhone, sem loja.
 
-Todos os dados ficam no próprio aparelho de quem usa. Nada é enviado para servidor.
+Os dados ficam no aparelho de quem usa. Só vão para o servidor se a pessoa ligar o backup na nuvem ou, tendo um professor, a opção de mostrar os treinos a ele. A configuração do servidor está em `supabase/LEIA-ME.md`.
 
 ## Publicar no GitHub Pages (uma vez só)
 

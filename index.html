@@ -387,6 +387,14 @@ select,input,textarea{border-radius:12px}.card,.meal,.ex.cur,.kpis{border-radius
 :root[data-modo=claro] .aseg button[aria-pressed=true],:root[data-modo=claro] .chips button[aria-pressed=true]{color:#fff}
 .bbell rect{stroke:color-mix(in srgb,var(--ink) 30%,transparent);stroke-width:.6}
 @media(prefers-reduced-motion:reduce){button:active,.btn:active{transform:none}}
+/* aluno e professor */
+a.btn.pri{color:var(--on)}a.btn.wide{display:flex;align-items:center;justify-content:center}
+nav a[hidden]{display:none}@media(max-width:700px){nav.six a{font-size:11px;padding-inline:0}nav.six{gap:0}}
+.alist{display:grid;margin-top:14px}.alist button{display:flex;justify-content:space-between;align-items:center;gap:14px;text-align:left;background:none;border-bottom:1px solid var(--line);border-radius:0;padding:14px 2px;min-height:68px}.alist b{display:block;font-size:18px}.alist small{display:block;color:var(--mut);font-size:14px;font-weight:400}.alist .an{text-align:right;flex:none}.an b{font:800 30px/1 "Big Shoulders Display",sans-serif}.an small{font-size:12px}
+.volta{border:0;padding:0;color:var(--mut);margin-bottom:4px}.cod{font:800 46px/1.1 "Big Shoulders Display",sans-serif;letter-spacing:2px;margin:4px 0 8px;user-select:all}
+.lb{display:grid;gap:6px;font-size:14px;color:var(--mut);margin:12px 0}.lb input{color:var(--ink);width:100%}.cvl{display:flex;gap:8px}.cvl input{flex:1;text-transform:uppercase;letter-spacing:1px}
+.sw2{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 0;cursor:pointer}.sw2 small{display:block;color:var(--mut);font-size:13px;line-height:1.4;margin-top:2px}.sw2 input{appearance:none;flex:none;width:52px;height:32px;min-height:0;padding:0;border:0;border-radius:16px;background:var(--dim);position:relative;cursor:pointer;transition:background .2s}.sw2 input::after{content:"";position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}.sw2 input:checked{background:var(--grn)}.sw2 input:checked::after{transform:translateX(20px)}
+.sw2 input:focus-visible{outline:3px solid var(--acct);outline-offset:2px}.tagp{align-self:center;color:var(--mut);font-size:14px;margin-right:auto}.tl b{display:block}.tl small{color:var(--mut);font-weight:400;font-size:14px}.slab h2:only-of-type{text-wrap:balance}#alu .slab h2{font-size:44px}#alu .slab{margin-top:16px}#alu .wide{margin-top:12px}#alu .flist{margin-top:6px}#mbox .wide+.wide{margin-top:8px}
 </style>
 </head>
 <body>
@@ -399,6 +407,7 @@ select,input,textarea{border-radius:12px}.card,.meal,.ex.cur,.kpis{border-radius
 
   </div>
   <div class="navbar"><div class="wrap"><nav aria-label="Seções">
+    <a href="#alunos" data-v="alunos" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-4 3-6 6.5-6s5.9 2 6.5 6M16 5a3.5 3.5 0 0 1 0 6.5M18 14.5c2 .8 3.2 2.6 3.5 5.5"/></svg>Alunos</a>
     <a href="#hoje" data-v="hoje"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>Hoje</a>
     <a href="#treinar" data-v="treinar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Treinar</a>
     <a href="#diario" data-v="diario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3c3 4 6 7.5 6 11a6 6 0 0 1-12 0c0-3.5 3-7 6-11z"/></svg>Diário</a>
@@ -409,6 +418,9 @@ select,input,textarea{border-radius:12px}.card,.meal,.ex.cur,.kpis{border-radius
 
 <main class="wrap">
 <div id="inst" class="instb hide"><div><b>Instale o Recompõe</b><span id="instTxt"></span></div><button class="pri" id="instBtn">Instalar</button><button class="ghost" id="instX" aria-label="Fechar">✕</button></div>
+<!-- ALUNOS (professor) -->
+<section class="view" id="v-alunos"><div id="alu"></div></section>
+
 <!-- HOJE -->
 <section class="view" id="v-hoje"><div id="home"></div></section>
 
@@ -599,6 +611,7 @@ select,input,textarea{border-radius:12px}.card,.meal,.ex.cur,.kpis{border-radius
 <section class="view" id="v-conta">
   <h1>Ajustes</h1>
   <div class="card ap" id="ap" style="margin-top:18px"></div>
+  <div id="meuProf"></div>
   <h2 class="apt">Conta e backup</h2>
   <div class="card"><div id="cloud"></div></div>
 <details class="fold"><summary><h2>Registros do corpo</h2></summary>
@@ -612,7 +625,7 @@ select,input,textarea{border-radius:12px}.card,.meal,.ex.cur,.kpis{border-radius
 </details>
 </section>
 </main>
-<footer class="foot"><div class="wrap">Desenvolvido por Ayrton Nascimento, <span id="ano">2026</span>. Versão <span id="ver">2027.01.01-3</span><br><span style="font-size:12px">Seus dados de saúde ficam neste aparelho, a não ser que você ligue o backup. O app não substitui orientação de médico, nutricionista ou educador físico.</span></div></footer>
+<footer class="foot"><div class="wrap">Desenvolvido por Ayrton Nascimento, <span id="ano">2026</span>. Versão <span id="ver">2027.01.01-4</span><br><span style="font-size:12px">Seus dados de saúde ficam neste aparelho, a não ser que você ligue o backup ou mostre seus treinos ao professor. O app não substitui orientação de médico, nutricionista ou educador físico.</span></div></footer>
 
 <div id="restbar" class="restbar hide" role="timer" aria-live="polite">
   <svg class="rring" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="none" stroke="var(--line)" stroke-width="5"/><circle id="restArc" cx="24" cy="24" r="20" fill="none" stroke="var(--acc)" stroke-width="5" stroke-linecap="round" stroke-dasharray="125.7" stroke-dashoffset="0" transform="rotate(-90 24 24)"/></svg>
@@ -731,13 +744,13 @@ function cleanEx(){const fixSets=e=>{e.sets=Array.isArray(e.sets)?e.sets.filter(
   if(st.logs&&Array.isArray(st.logs[ME]))st.logs[ME]=st.logs[ME].filter(l=>l&&typeof l==='object').map(l=>{l.ex=fixList(l.ex);l.ex.forEach(fixSets);return l});
   if(st.routines&&Array.isArray(st.routines[ME]))st.routines[ME]=st.routines[ME].filter(r=>r&&typeof r==='object').map(r=>{r.ex=fixList(r.ex);return r})}
 const needWho=()=>ME;
-const VIEWS=['hoje','treinar','diario','evolucao','corpo','fichas','conta'];
+const VIEWS=['alunos','hoje','treinar','diario','evolucao','corpo','fichas','conta'];
 let VIEW=location.hash.slice(1);
 /* navegação sem depender do # da URL: funciona também dentro de visualizadores que bloqueiam links */
 function go(v){const de=VIEWS.indexOf(document.querySelector('.view.on')?.id.slice(2));VIEW=v;try{history.pushState(null,'','#'+v)}catch(e){}route();renderAll();route();scrollTo(0,0);const pa=VIEWS.indexOf(v);if(de>=0&&pa>=0&&de!==pa)anim($('#v-'+v),[{opacity:0,transform:`translateX(${pa>de?22:-22}px)`},{opacity:1,transform:'none'}],{duration:220});setTimeout(()=>{try{ctlTick()}catch(e){}},0)}
 addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;const v=a.getAttribute('href').slice(1);if(!VIEWS.includes(v))return;e.preventDefault();e.stopPropagation();go(v)},true);
 addEventListener('popstate',()=>{VIEW=location.hash.slice(1);route();renderAll();route()});
-function route(){let v=VIEW;if(!VIEWS.includes(v))v=st.drafts[ME]?'treinar':'hoje';
+function route(){let v=VIEW;if(!VIEWS.includes(v))v=st.drafts[ME]?'treinar':st.conta?.tipo==='profissional'?'alunos':'hoje';
   VIEWS.forEach(x=>{$('#v-'+x).classList.toggle('on',x===v);document.querySelector(`nav a[data-v="${x}"]`)?.setAttribute('aria-current',x===v||x==='treinar'&&v==='fichas'?'page':'false')});
   try{if(v==='corpo')drawLine($('#chart'));if(v==='evolucao')drawLine($('#exChart'))}catch(e){showErr('gráfico',e)}}
 addEventListener('hashchange',()=>{VIEW=location.hash.slice(1);route();renderAll();route();scrollTo(0,0)});
@@ -899,6 +912,8 @@ const exList=()=>LIB.concat(st.custom);
 const groupOf=n=>exList().find(e=>e.n===n)?.g||'Outro';
 const cardio=n=>groupOf(n)==='Cardio';
 const logs=()=>(st.logs[ME]||[]).slice().sort((a,b)=>a.start-b.start);
+const pl=(n,a,b)=>n+' '+(n===1?a:b),nEx=n=>pl(n,'exercício','exercícios');
+const doProf=r=>String(r.id).startsWith('p-');
 const routines=()=>st.routines[ME]||(st.routines[ME]=[]);
 const e1=(kg,r)=>!kg||!r?0:r<=1?kg:kg*(1+r/30);
 const valid=s=>s.done&&s.t!=='W';
@@ -968,8 +983,8 @@ function renderTrain(){const d=draft();$('#startView').classList.toggle('hide',!
     const days=L.length?Math.floor((Date.now()-L[L.length-1].start)/864e5):null;
     const nx=R.find(r=>r.id===next);$('#tTitle').textContent=R.length?'Treinar':'Bora treinar';
     $('#tLede').textContent=(days==null?'Nenhum treino registrado ainda. Escolha uma ficha ou comece um treino livre.':days===0?'Você já treinou hoje. Boa!':`Último treino há ${days} dia${days>1?'s':''}.`);
-    $('#startList').innerHTML=R.map(r=>{const[a,b]=shortName(r.name),n=r.id===next;return n?`<div class="slab"><div class="htr"><div><h2>${esc(a)}</h2>${b?`<p>${esc(b)}</p>`:''}<p>${r.ex.length} exercícios</p></div><div class="bm">${bodyInk(r.ex,150)}</div></div><button class="ink wide" data-start="${r.id}">Iniciar treino</button></div>`
-      :`<div class="trow"><div class="bm">${bodyFor(r.ex,64)}</div><div><h3>${esc(a)}</h3><p class="mut sm">${esc(b||r.ex.length+' exercícios')}</p></div><button class="ghost" data-start="${r.id}">Iniciar</button></div>`}).join('')||`<div class="card"><p class="mut" style="margin:0">Sem fichas ainda. Escolha um modelo pronto na aba Fichas (AB, ABC, ABCD ou ABCDE).</p></div>`;
+    $('#startList').innerHTML=R.map(r=>{const[a,b]=shortName(r.name),n=r.id===next;return n?`<div class="slab"><div class="htr"><div><h2>${esc(a)}</h2>${b?`<p>${esc(b)}</p>`:''}<p>${nEx(r.ex.length)}${doProf(r)?', do professor':''}</p></div><div class="bm">${bodyInk(r.ex,150)}</div></div><button class="ink wide" data-start="${r.id}">Iniciar treino</button></div>`
+      :`<div class="trow"><div class="bm">${bodyFor(r.ex,64)}</div><div><h3>${esc(a)}</h3><p class="mut sm">${esc(b||nEx(r.ex.length))}${doProf(r)?', do professor':''}</p></div><button class="ghost" data-start="${r.id}">Iniciar</button></div>`}).join('')||`<div class="card"><p class="mut" style="margin:0">Sem fichas ainda. Escolha um modelo pronto na aba Fichas (AB, ABC, ABCD ou ABCDE).</p></div>`;
     return}
   $('#sName').textContent=shortName(d.routine||'Treino livre').filter(Boolean).join(': ');$('#sHint').textContent='';setTimeout(ctlTick,0);const rr=draftRoutine(d);const swapped=rr&&rr.id!==d.rid;$('#sSync').innerHTML=rr&&(swapped||(d.sig&&sigOf(rr)!==d.sig))?`<div class="instb"><div><b>${swapped?`Este treino é da ficha antiga`:`A ficha ${esc(letterOf(rr.name))} mudou`}</b><span>${swapped?`Trocar para a ficha atual, ${esc(rr.name)}? As séries já feitas ficam.`:'Trazer as mudanças para este treino? As séries já feitas ficam.'}</span></div><button class="pri" data-sync="1">${swapped?'Trocar':'Atualizar'}</button></div>`:(d.rid&&!rr&&!routines().some(x=>x.id===d.rid)?`<div class="instb"><div><b>A ficha deste treino foi apagada</b><span>Você pode terminar este treino normalmente ou descartá-lo.</span></div></div>`:'');renderStats();tick();$('#sBody').innerHTML=d.ex.length?bodyFor(d.ex.map(e=>({n:e.n,sets:e.sets.length})),130):'';
   const cur=curEx(d);
@@ -1022,7 +1037,7 @@ function finishWorkout(){const d=draft();if(!d)return;
   if(!kept.length){save();renderTrain();openModal(`<h3>Nenhuma série registrada ainda</h3><p class="mut">Preencha a carga e as repetições de pelo menos uma série (ou toque no ✓ dela) para salvar o treino. Seu treino continua aberto.</p><div style="display:grid;gap:8px;margin-top:12px"><button class="pri" data-x="close">Voltar ao treino</button></div>`);return}
   d.ex=kept;
   d.end=Date.now();const s=sessStats(d);const prs=[];d.ex.forEach(e=>e.sets.forEach(x=>{if(x.pr)prs.push(`${e.n}: ${fk(x.kg)} kg × ${x.r}`)}));
-  if(d.t0)d.start=d.t0;d.ex.forEach(e=>e.sets.forEach(s=>delete s.st));delete d.rest;delete d.lastCk;delete d.lastDone;delete d.t0;(st.logs[ME]=st.logs[ME]||[]).push(d);delete st.drafts[ME];stopRest();save();renderAll();
+  if(d.t0)d.start=d.t0;d.ex.forEach(e=>e.sets.forEach(s=>delete s.st));delete d.rest;delete d.lastCk;delete d.lastDone;delete d.t0;(st.logs[ME]=st.logs[ME]||[]).push(d);delete st.drafts[ME];stopRest();save();renderAll();alunoSync();
   openModal(`<p class="mut sm" style="margin:0">Treino concluído</p><h2>${esc(d.routine||'Treino livre')}</h2>
    <div class="sumg"><div><b>${dur(d.end-d.start)}</b><span class="mut sm">duração</span></div><div><b>${f(s.vol,0)}</b><span class="mut sm">kg de volume</span></div><div><b>${s.sets}</b><span class="mut sm">séries</span></div></div>
    ${prs.length?`<p><b style="color:var(--pr)">${prs.length} recorde${prs.length>1?'s':''} novo${prs.length>1?'s':''}</b></p><ul>${prs.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`:'<p class="mut">Sem recorde hoje. Consistência é o que faz a carga subir.</p>'}
@@ -1241,7 +1256,7 @@ function exChart(){const h=exSel?exHist(exSel):[];const k=exM;$('#exChart')._cfg
 $('#exSel').addEventListener('change',e=>{exSel=e.target.value;exChart();renderProg()});
 $('#exChips').addEventListener('click',e=>{const m=e.target.dataset?.m;if(!m)return;exM=m;$('#exChips').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));exChart()});
 $('#hist').addEventListener('click',e=>{const id=e.target.dataset?.dl;if(!id)return;if(e.target.dataset.arm!=='1'){e.target.dataset.arm='1';e.target.textContent='Toque de novo para apagar';return}
-  st.logs[ME]=(st.logs[ME]||[]).filter(l=>l.id!==id);save();renderEvo()});
+  st.logs[ME]=(st.logs[ME]||[]).filter(l=>l.id!==id);save();renderEvo();alunoSync()});
 function calc1(){const kg=num($('#c1kg').value),r=num($('#c1r').value);if(!kg||!r){$('#c1out').innerHTML='';return}const rm=e1(kg,r);
   $('#c1out').innerHTML=`<div class="kpi" style="background:var(--s2)"><span>1RM estimado</span><b>${f(rm,1)} <small>kg</small></b></div><table style="margin-top:8px"><thead><tr><th>% do 1RM</th><th>Carga</th><th>Reps aprox.</th></tr></thead><tbody>${[[95,2],[90,4],[85,6],[80,8],[75,10],[70,12],[65,15]].map(([p,rp])=>`<tr><td>${p}%</td><td>${f(rm*p/100,1)} kg</td><td>${rp}</td></tr>`).join('')}</tbody></table>`}
 $('#c1kg').addEventListener('input',calc1);$('#c1r').addEventListener('input',calc1);calc1();
@@ -1353,7 +1368,7 @@ function renderPresets(){
 $('#pTabs').addEventListener('click',e=>{const k=e.target.closest('[data-p]')?.dataset.p;if(!k)return;pSel=k;renderPresets()});
 $('#pView').addEventListener('click',e=>{const b=e.target.closest('#useP');if(!b)return;needWho();const R=routines();
   if(R.length&&b.dataset.arm!=='1'){b.dataset.arm='1';const d=draft();b.textContent=d&&draftHasWork(d)?'Treino em andamento: tocar de novo substitui suas fichas':'Substitui suas fichas: toque de novo';return}
-  editR=null;const p=PRE.find(x=>x.k===pSel);st.routines[ME]=p.d.map(([L,nm,ex])=>({id:uid(),name:`Treino ${L} · ${nm}`,ex:ex.map(([n,s,r,rs])=>({n,sets:s,reps:r,rest:rs}))}));
+  editR=null;const p=PRE.find(x=>x.k===pSel);st.routines[ME]=routines().filter(doProf).concat(p.d.map(([L,nm,ex])=>({id:uid(),name:`Treino ${L} · ${nm}`,ex:ex.map(([n,s,r,rs])=>({n,sets:s,reps:r,rest:rs}))})));
   {const d=draft();if(d&&d.rid&&!draftHasWork(d)){const nr=draftRoutine(d)||routines()[0];st.drafts[ME]={id:uid(),start:Date.now(),routine:nr.name,rid:nr.id,sig:sigOf(nr),ex:nr.ex.map(fromRoutine)};hideCtl()}}
   save();renderAll();$('#foldPre').open=false;scrollTo(0,0)});
 function renderFichas(){const R=routines();
@@ -1361,8 +1376,8 @@ function renderFichas(){const R=routines();
    <div class="redit mut sm" style="border:0"><span>Exercício</span><span>Séries</span><span>Reps</span><span>Desc. (s)</span><span></span></div>
    ${r.ex.map((e,i)=>`<div class="redit" data-i="${i}"><span class="nm">${esc(e.n)}<br><span class="mut sm">${esc(groupOf(e.n))}</span></span><input data-ef="sets" value="${esc(e.sets)}" inputmode="numeric" aria-label="Séries"><input data-ef="reps" value="${esc(e.reps)}" aria-label="Repetições alvo"><input data-ef="rest" value="${esc(e.rest)}" inputmode="numeric" aria-label="Descanso em segundos"><span class="ac"><button class="ghost" data-ea="up" aria-label="Subir">↑</button><button class="ghost" data-ea="dn" aria-label="Descer">↓</button><button class="ghost dang" data-ea="rm" aria-label="Remover">✕</button></span></div>`).join('')}
    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="ghost" data-ra="addex">+ Exercício</button><span style="flex:1"></span><button class="ghost dang" data-ra="del">Apagar ficha</button><button class="pri" data-ra="ok">Concluir</button></div></div>`
-   :`<div class="card"><div class="exh"><h3>${esc(r.name)}</h3></div><div class="mg">${chipsG(r.ex)}</div><details><summary class="sm">${r.ex.length} exercícios</summary><p class="sm">${r.ex.map(e=>`${esc(e.n)} <span class="mut">${esc(e.sets)}×${esc(e.reps)}</span>`).join('<br>')}</p></details>
-     <div style="display:flex;gap:8px;margin-top:10px"><button class="ghost" data-ra="edit" data-id="${r.id}">Editar</button>${draft()?.rid===r.id?'<button class="pri" data-ra="cont">Em andamento: continuar</button>':`<button class="pri" data-ra="go" data-id="${r.id}">Iniciar</button>`}</div></div>`).join('')||'<div class="card"><p class="mut" style="margin:0">Nenhuma ficha ainda.</p></div>'}
+   :`<div class="card"><div class="exh"><h3>${esc(r.name)}</h3></div><div class="mg">${chipsG(r.ex)}</div><details><summary class="sm">${nEx(r.ex.length)}</summary><p class="sm">${r.ex.map(e=>`${esc(e.n)} <span class="mut">${esc(e.sets)}×${esc(e.reps)}</span>`).join('<br>')}</p></details>
+     <div style="display:flex;gap:8px;margin-top:10px">${doProf(r)?'<span class="tagp">do professor</span>':`<button class="ghost" data-ra="edit" data-id="${r.id}">Editar</button>`}${draft()?.rid===r.id?'<button class="pri" data-ra="cont">Em andamento: continuar</button>':`<button class="pri" data-ra="go" data-id="${r.id}">Iniciar</button>`}</div></div>`).join('')||'<div class="card"><p class="mut" style="margin:0">Nenhuma ficha ainda.</p></div>'}
 $('#newR').addEventListener('click',()=>{const used=routines().map(x=>x.name.split(' · ')[0]);let k=0;while(used.includes('Treino '+String.fromCharCode(65+k)))k++;const r={id:uid(),name:'Treino '+String.fromCharCode(65+k),ex:[]};routines().push(r);editR=r.id;save();renderFichas();openPicker(n=>{r.ex.push({n,sets:3,reps:'8-12',rest:90});save();renderFichas()})});
 $('#rList').addEventListener('input',e=>{const r=routines().find(x=>x.id===editR);if(!r)return;const t=e.target;
   if(t.dataset.rf)r.name=t.value;else if(t.dataset.ef){const i=+t.closest('.redit').dataset.i;r.ex[i][t.dataset.ef]=t.dataset.ef==='reps'?t.value:(num(t.value)??'')}save()});
@@ -1648,7 +1663,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&st.cloud?.
 function renderCloud(){const box=$('#cloud');if(!box)return;
   if(!cloudReady()){box.innerHTML=`<p class="mut sm" style="margin:0">O backup na nuvem ainda não foi configurado neste app.</p>`;return}
   const c=st.cloud,last=c.last?new Date(c.last).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):null;
-const acct=()=>{const t=roleOf();return `<div class="acct"><p>Conectado como <b>${esc(sbUser.email||'')}</b>${t?`, perfil <b>${t==='profissional'?'profissional':'aluno'}</b>`:''}.</p><button class="ghost" data-c="role">Trocar perfil</button><button class="ghost" data-c="out">Sair</button></div>${t==='profissional'?'<p class="sm mut" style="margin:0 0 12px">Área do profissional: em breve você vai poder montar fichas e enviar direto para os seus alunos.</p>':''}`};
+const acct=()=>{const t=roleOf();return `<div class="acct"><p>Conectado como <b>${esc(sbUser.email||'')}</b>${t?`, perfil <b>${t==='profissional'?'profissional':'aluno'}</b>`:''}.</p><button class="ghost" data-c="role">Trocar perfil</button><button class="ghost" data-c="out">Sair</button></div>`};
   if(c.on&&sbUser){box.innerHTML=acct()+`<p style="margin:0"><b style="color:var(--grn)">Backup ligado</b> para ${esc(sbUser.email||'')}</p><p class="sm mut">${last?'Último backup: '+last+'.':'Ainda sem backup.'} Cada mudança é enviada alguns segundos depois.</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pri" data-c="now">Fazer backup agora</button><button class="ghost" data-c="pull">Trazer da nuvem</button><button class="ghost" data-c="off">Desligar backup</button><button class="ghost dang" data-c="del">Excluir minha conta e os dados da nuvem</button></div><p class="msg" id="cMsg" role="status"></p>`;return}
   if(sbUser){box.innerHTML=acct()+`<p style="margin:0">Backup na nuvem: <b>desligado</b>.</p>
@@ -1677,12 +1692,12 @@ $('#cloud').addEventListener('click',async e=>{const b=e.target.closest('[data-c
   if(a==='del'){if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Toque de novo: apaga tudo da nuvem, sem volta';return}
     cloudMsg('Excluindo...');await sbOk(sb.rpc('excluir_minha_conta'));try{await sb.auth.signOut()}catch(_){}sbUser=null;st.cloud={on:false,last:null,consent:null,email:''};st.conta=null;saveLocal();renderCloud();cloudMsg('Seus dados foram excluídos da nuvem. Os deste aparelho continuam aqui.');try{gateRender()}catch(_){}return}
   }catch(err){b.disabled=false;cloudMsg(err.message?`Erro: ${err.message}`:'Algo deu errado. Tente de novo.')}});
-sbInit().then(()=>{renderCloud();if(st.cloud.on)scheduleCloud()});
+sbInit().then(()=>{renderCloud();if(st.cloud.on)scheduleCloud();apStart()});
 
 function showErr(where,e){try{console.error(where,e);const b=$('#errbar');if(!b)return;const m=((e&&(e.message||e.reason&&e.reason.message))||String(e))+(e&&e.stack?' @ '+((String(e.stack).split('\n').find(l=>/\d+:\d+/.test(l))||'').replace(/.*\/(?=[^\/]*:\d+:\d+)/,'').trim()):'');
   b.innerHTML=`Uma parte do app deu erro (${esc(where)}). O resto continua funcionando. Se repetir, mande um print disto para o desenvolvedor.<br><code>${esc(m).slice(0,240)}</code><button type="button" aria-label="Fechar aviso">✕</button>`;b.classList.remove('hide');b.querySelector('button').onclick=()=>b.classList.add('hide')}catch(_){}}
 /* ---------- tela de entrada (login obrigatório quando a nuvem está configurada) ---------- */
-const ROLES={aluno:['Sou aluno','Registro meus treinos, exames e alimentação.'],profissional:['Sou profissional','Acompanho alunos. Em breve: montar fichas e enviar para eles.']};
+const ROLES={aluno:['Sou aluno','Registro meus treinos, exames e alimentação.'],profissional:['Sou profissional','Envio fichas e acompanho meus alunos.']};
 const roleOf=()=>sbUser?.user_metadata?.tipo||st.conta?.tipo||'';
 let gStep='email',gEmail='',gRole='',gCool=0,gTimer=null;
 const gateOn=()=>cloudReady()&&(!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)||/[?&]gate=1/.test(location.search));
@@ -1697,7 +1712,7 @@ function authErr(e){const m=(e&&(e.message||e.msg))||'';
 function needGate(){if(!gateOn())return false;if(sbUser)return !roleOf();if(!navigator.onLine&&st.conta?.email)return false;return true}
 function gateRender(){const g=$('#gate');if(!g)return;const show=needGate();g.classList.toggle('hide',!show);document.body.classList.toggle('gated',show);if(!show)return;
   const b=$('#gBody');
-  if(sbUser){gRole=gRole||roleOf();
+  if(sbUser){gRole=gRole||roleOf()||(st.convite?'aluno':'');
     b.innerHTML=`<p style="margin:0 0 12px">Entrou como <b>${esc(sbUser.email||'')}</b>. Como você vai usar o Recompõe?</p>
       <div class="roles" role="group" aria-label="Tipo de uso">${Object.entries(ROLES).map(([k,[t,d]])=>`<button type="button" data-role="${k}" aria-pressed="${gRole===k}"><b>${t}</b><span>${d}</span></button>`).join('')}</div>
       <div class="row"><button class="pri" data-g="role">Continuar</button></div><p class="tiny">Dá para trocar depois, em Ajustes.</p>`;return}
@@ -1724,19 +1739,19 @@ $('#gate').addEventListener('click',async e=>{const r=e.target.closest('[data-ro
   if(a==='verify'){const code=($('#gCode').value||'').replace(/\D/g,'');if(code.length<6){gMsg('Digite o código que chegou no e-mail.');return}
     b.disabled=true;gMsg('Conferindo...');
     try{const d=await sbOk(sb.auth.verifyOtp({email:gEmail,token:code,type:'email'}));sbUser=d?.user||d?.session?.user||sbUser;gStep='email';gMsg('');
-      st.conta={email:sbUser?.email||gEmail,tipo:roleOf()};saveLocal();gateRender();renderAll()}
+      st.conta={email:sbUser?.email||gEmail,tipo:roleOf()};saveLocal();gateRender();renderAll();if(roleOf()){go(roleOf()==='profissional'?'alunos':'hoje');apStart()}}
     catch(err){b.disabled=false;gMsg(authErr(err))}return}
   if(a==='role'){if(!gRole){gMsg('Escolha uma das opções.');return}b.disabled=true;gMsg('Salvando...');
-    try{const d=await sbOk(sb.auth.updateUser({data:{tipo:gRole}}));if(d?.user)sbUser=d.user;st.conta={email:sbUser?.email||'',tipo:gRole};saveLocal();gMsg('');gateRender();renderAll()}
+    try{const d=await sbOk(sb.auth.updateUser({data:{tipo:gRole}}));if(d?.user)sbUser=d.user;st.conta={email:sbUser?.email||'',tipo:gRole};saveLocal();gMsg('');gateRender();go(gRole==='profissional'?'alunos':'hoje');apStart()}
     catch(err){b.disabled=false;gMsg(authErr(err))}}});
 $('#gate').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const id=e.target.id;if(id==='gEmail')document.querySelector('[data-g=send]')?.click();if(id==='gCode')document.querySelector('[data-g=verify]')?.click()});
 addEventListener('online',()=>{try{gateRender()}catch(e){}});addEventListener('offline',()=>{try{gateRender()}catch(e){}});
 async function gateInit(){if(!gateOn())return;if(needGateQuick())$('#gate').classList.remove('hide');try{await sbInit()}catch(e){}
   if(sbUser){st.conta={email:sbUser.email||'',tipo:roleOf()};saveLocal()}gateRender()}
 function needGateQuick(){return !(st.conta&&st.conta.email&&st.conta.tipo)}
-async function signOutAll(){try{await sb.auth.signOut()}catch(e){}sbUser=null;st.cloud.on=false;st.conta=null;gStep='email';gRole='';saveLocal();renderCloud();gateRender()}
+async function signOutAll(){try{await sb.auth.signOut()}catch(e){}sbUser=null;st.cloud.on=false;st.conta=null;delete st.vinc;apZera();gStep='email';gRole='';saveLocal();renderCloud();gateRender()}
 
-function renderAll(){for(const [n,f] of [['hoje',renderHome],['corpo',renderBody],['treinar',renderTrain],['evolução',renderEvo],['modelos',renderPresets],['fichas',renderFichas],['diário',renderDiary],['dados',renderData],['conta',renderCloud]]){try{f()}catch(e){showErr(n,e)}}}
+function renderAll(){for(const [n,f] of [['alunos',renderAlunos],['professor',renderMeuProf],['hoje',renderHome],['corpo',renderBody],['treinar',renderTrain],['evolução',renderEvo],['modelos',renderPresets],['fichas',renderFichas],['diário',renderDiary],['dados',renderData],['conta',renderCloud]]){try{f()}catch(e){showErr(n,e)}}}
 /* ---------- aparência ---------- */
 const CORES=[['amarelo','Amarelo','#F5C400'],['laranja','Laranja','#FF8A3D'],['verde','Verde','#54C785'],['azul','Azul','#6AA5FF'],['rosa','Rosa','#FF86B0'],['lilas','Lilás','#B79BF2']];
 const calmo=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -1762,7 +1777,7 @@ function renderHome(){const box=$('#home');if(!box)return;const now=dk(Date.now(
   const last=L[L.length-1];let li=last?R.findIndex(r=>r.id===last.rid):-1;if(li<0&&last)li=R.findIndex(r=>r.name===last.routine);const nx=R.length?R[(li+1)%R.length]:null;
   const done=last&&dk(last.start)===now,W=wDay(now).reduce((a,x)=>a+x.ml,0),K=sumF(fDay(now)).k,left=T.kcal-K;
   const wp=Math.min(W/T.water,1),kp=Math.min(K/T.kcal,1),C=2*Math.PI*52,ws=ex.filter(e=>e.weight>0).map(e=>e.weight).slice(-10);
-  const nm=shortName(d?d.routine||'Treino livre':nx?.name),sub=d?(k=>k+(k===1?' série feita':' séries feitas'))(sessStats(d).sets):nx?`${nx.ex.length} exercícios`:'';
+  const nm=shortName(d?d.routine||'Treino livre':nx?.name),sub=d?(k=>k+(k===1?' série feita':' séries feitas'))(sessStats(d).sets):nx?`${nEx(nx.ex.length)}${doProf(nx)?', do professor':''}`:'';
   const train=d||nx?`<div class="htr"><div><p>${d?'Em andamento':done?'Hoje está feito. O próximo é':'Próximo treino'}</p><h2>${esc(nm[0])}</h2>${nm[1]?`<p class="big">${esc(nm[1])}</p>`:''}<p>${sub}</p></div><div class="bm">${bodyInk(d?d.ex.map(e=>({...e,sets:e.sets.length})):nx.ex,168)}</div></div><button class="ink wide" ${d?'data-h="cont"':`data-h="start" data-id="${nx.id}"`}>${d?'Continuar treino':'Iniciar treino'}</button>`
     :`<h2>Monte seu treino</h2><p>Há modelos prontos de 4 a 6 dias.</p><button class="ink wide" data-h="fichas">Escolher modelo</button>`;
   box.innerHTML=`<h1 class="day">${new Date().toLocaleDateString('pt-BR',{weekday:'long'}).replace(/-feira/,'')} <span>${new Date().toLocaleDateString('pt-BR',{day:'numeric',month:'long'})}</span></h1>
@@ -1783,6 +1798,146 @@ $('#home').addEventListener('click',e=>{const t=e.target.closest('button');if(!t
 document.querySelectorAll('.info').forEach(p=>{const h=p.previousElementSibling;if(!h)return;p.hidden=true;const q=document.createElement('button');q.type='button';q.className='q';q.textContent='?';q.setAttribute('aria-label','Explicar: '+h.textContent);h.append(' ',q);
   q.addEventListener('click',()=>openModal(`<h3>${esc(h.firstChild.textContent)}</h3><p>${p.innerHTML}</p><button class="pri wide" data-x="close">Entendi</button>`))});
 if(!routines().length)$('#foldPre').open=true;
+
+/* ================= ALUNO E PROFESSOR =================
+   As regras de acesso ficam no banco (supabase/aluno-professor.sql); aqui é só a tela. */
+const PX=window.RECOMPOE_PX||{
+  eu:()=>sbUser?.id||null,
+  vinculos:()=>sbOk(sb.from('vinculos').select('*').order('criado_em')),
+  convidar:(eu,aluno)=>sbOk(sb.rpc('criar_convite',{p_nome_professor:eu,p_nome_aluno:aluno})),
+  ver:c=>sbOk(sb.rpc('ver_convite',{p_codigo:c})),
+  aceitar:(c,nome,ver)=>sbOk(sb.rpc('aceitar_convite',{p_codigo:c,p_nome:nome,p_ver_treinos:ver})),
+  partilha:ver=>sbOk(sb.rpc('definir_partilha',{p_ver:ver})),
+  encerrar:id=>sbOk(sb.from('vinculos').delete().eq('id',id)),
+  fichas:v=>sbOk(sb.from('fichas_enviadas').select('*').eq('vinculo',v).order('ordem')),
+  enviarFicha:f=>f.id?sbOk(sb.from('fichas_enviadas').update({nome:f.nome,exercicios:f.exercicios,atualizado_em:new Date().toISOString()}).eq('id',f.id)):sbOk(sb.from('fichas_enviadas').insert(f)),
+  apagarFicha:id=>sbOk(sb.from('fichas_enviadas').delete().eq('id',id)),
+  resumo:()=>sbOk(sb.from('treinos_compartilhados').select('vinculo,inicio').gte('inicio',new Date(Date.now()-28*864e5).toISOString()).order('inicio',{ascending:false})),
+  treinos:v=>sbOk(sb.from('treinos_compartilhados').select('*').eq('vinculo',v).order('inicio',{ascending:false}).limit(60)),
+  enviarTreinos:a=>sbOk(sb.from('treinos_compartilhados').upsert(a,{onConflict:'vinculo,id'})),
+  apagarTreinos:(v,ids)=>sbOk(sb.from('treinos_compartilhados').delete().eq('vinculo',v).in('id',ids))};
+const ehProf=()=>(st.conta?.tipo||roleOf())==='profissional';
+const pronto=()=>!!(window.RECOMPOE_PX||cloudReady())&&!!PX.eu();
+const txt=(v,n)=>String(v??'').replace(/\s+/g,' ').trim().slice(0,n);
+const clampN=(v,a,b,d)=>{const n=+v;return isFinite(n)?Math.min(b,Math.max(a,Math.round(n))):d};
+/* o que vem do outro lado é conferido antes de entrar no app */
+const limpaEx=a=>(Array.isArray(a)?a:[]).slice(0,40).map(e=>e&&typeof e==='object'&&txt(e.n,80)?{n:txt(e.n,80),g:G.includes(e.g)?e.g:'Outro',sets:clampN(e.sets,1,10,3),reps:txt(e.reps,12)||'8-12',rest:clampN(e.rest,0,900,90)}:null).filter(Boolean);
+const apErro=e=>{const m=String(e?.message||e||'');if(!navigator.onLine||/fetch|network/i.test(m))return'Sem internet. Tente de novo quando a conexão voltar.';if(/42P01|PGRST20[25]|schema cache|does not exist/i.test((e?.code||'')+m))return'Esta parte ainda não foi ativada no servidor.';if(/jwt|expired/i.test(m))return'Sua sessão venceu. Saia e entre de novo.';return m||'Não deu certo. Tente de novo.'};
+
+/* ---------- aluno: recebe fichas e, se autorizar, mostra os treinos ---------- */
+const treinoPub=l=>({n:l.routine||'Treino livre',f:l.end||null,ex:l.ex.map(e=>({n:e.n,g:groupOf(e.n),s:e.sets.filter(x=>x.done).map(x=>[+x.kg||0,+x.r||0,x.t||'N',x.pr?1:0])}))});
+function soltaFichas(){let n=0;const d=draft();routines().filter(doProf).forEach(r=>{const id=uid();if(d&&d.rid===r.id)d.rid=id;st.logs[ME]?.forEach(l=>{if(l.rid===r.id)l.rid=id});r.id=id;n++});return n}
+function juntaFichas(F){const R=routines(),antes=JSON.stringify(R.filter(doProf));
+  F.forEach(f=>{const ex=limpaEx(f.exercicios);if(!ex.length)return;ex.forEach(e=>{if(!exList().some(x=>x.n===e.n))st.custom.push({n:e.n,g:e.g})});
+    const r={id:'p-'+f.id,name:txt(f.nome,80),ex:ex.map(({g,...e})=>e)},i=R.findIndex(x=>x.id===r.id);if(i<0)R.push(r);else R[i]=r});
+  const vivos=new Set(F.map(f=>'p-'+f.id));st.routines[ME]=R.filter(r=>!doProf(r)||vivos.has(r.id));
+  return antes!==JSON.stringify(routines().filter(doProf))}
+let alBusy=false,alDeNovo=false;
+async function alunoSync(){if(!pronto()||!navigator.onLine)return;if(alBusy){alDeNovo=true;return}alBusy=true;let mudou=false;
+  try{const v=(await PX.vinculos()).find(x=>x.aluno===PX.eu());
+    if(!v){if(st.vinc||routines().some(doProf)){soltaFichas();delete st.vinc;mudou=true}}
+    else{const a=st.vinc&&st.vinc.id===v.id&&st.vinc.ver===v.ver_treinos?st.vinc:{};st.vinc={id:v.id,prof:txt(v.nome_professor,60),ver:!!v.ver_treinos,desde:Date.parse(v.aceito_em),env:a.env||[]};
+      mudou=juntaFichas(await PX.fichas(v.id))||a.id!==v.id;
+      if(v.ver_treinos){const L=logs().filter(l=>l.start>=st.vinc.desde),env=new Set(st.vinc.env),vivos=new Set(L.map(l=>l.id));
+        for(const c of chunk(L.filter(l=>!env.has(l.id)),50)){await PX.enviarTreinos(c.map(l=>({vinculo:v.id,id:l.id,inicio:iso(l.start),dados:treinoPub(l)})));c.forEach(l=>env.add(l.id))}
+        const fora=[...env].filter(id=>!vivos.has(id));if(fora.length){await PX.apagarTreinos(v.id,fora);fora.forEach(id=>env.delete(id))}
+        st.vinc.env=[...env]}}
+    saveLocal();if(mudou){save();/* não redesenha o treino enquanto a pessoa digita */ if(draft()&&VIEW==='treinar'){renderHome();renderFichas()}else renderAll()}}
+  catch(e){console.warn('professor',e)}
+  finally{alBusy=false;renderMeuProf();if(alDeNovo){alDeNovo=false;alunoSync()}}}
+const fmtCod=c=>String(c||'').replace(/^(.{5})(.+)$/,'$1-$2');
+function renderMeuProf(){const box=$('#meuProf');if(!box)return;if(!pronto()||ehProf()&&!st.vinc){box.innerHTML='';return}
+  const foc=document.activeElement?.id==='cvCod';if(foc&&!st.vinc)return;
+  box.innerHTML=`<h2 class="apt">Seu professor</h2><div class="card">${st.vinc?`<h3>${esc(st.vinc.prof)}</h3><p class="mut sm">As fichas que ele enviar aparecem em Treinar.</p>
+    <label class="sw2"><span><b>Mostrar meus treinos</b><small>Exercícios, cargas, repetições e datas desde ${dt(new Date(st.vinc.desde).toISOString())}. Peso, exames, água e alimentação nunca vão.</small></span><input type="checkbox" id="vcVer" ${st.vinc.ver?'checked':''}></label>
+    <button class="ghost dang" data-vc="fim">Encerrar vínculo</button>`:`<p class="mut" style="margin-top:0">Recebeu um convite? Digite o código.</p><div class="cvl"><input id="cvCod" aria-label="Código do convite" autocomplete="off" autocapitalize="characters" maxlength="14" placeholder="A1B2C-3D4E5"><button class="pri" data-vc="ver">Continuar</button></div>`}<p class="msg" id="vcMsg" role="status"></p></div>`}
+const vcMsg=t=>{const m=$('#vcMsg');if(m)m.textContent=t};
+async function abreConvite(cod){const c=String(cod||'').replace(/[^0-9a-z]/gi,'').toUpperCase();
+  if(c.length!==10)return vcMsg('O código tem 10 letras e números.');
+  try{const prof=await PX.ver(c);if(!prof)return vcMsg('Convite não encontrado ou vencido. Peça outro ao professor.');
+    openModal(`<h3>${esc(prof)} quer ser seu professor</h3><p class="mut">Ele vai poder enviar fichas para você. Dá para encerrar quando quiser, em Ajustes.</p><form id="cvForm" data-cod="${esc(c)}"><label class="lb">Seu nome<input name="nome" required maxlength="60" autocomplete="name" value="${esc(st.meuNome||'')}"></label>
+     <label class="sw2"><span><b>Mostrar meus treinos</b><small>Exercícios, cargas, repetições e datas, a partir de hoje. Peso, exames, água e alimentação nunca vão.</small></span><input type="checkbox" name="ver"></label>
+     <button class="pri wide" type="submit">Aceitar</button><button class="ghost wide" type="button" data-x="close">Agora não</button><p class="msg" role="alert"></p></form>`)}
+  catch(e){vcMsg(apErro(e))}}
+$('#mbox').addEventListener('submit',async e=>{const fm=e.target;if(fm.id!=='cvForm')return;e.preventDefault();const b=fm.querySelector('[type=submit]'),nome=txt(fm.nome.value,60);if(!nome)return;b.disabled=true;
+  try{await PX.aceitar(fm.dataset.cod,nome,fm.ver.checked);st.meuNome=nome;delete st.convite;saveLocal();closeModal();await alunoSync();go('treinar')}catch(err){b.disabled=false;fm.querySelector('.msg').textContent=apErro(err)}});
+$('#meuProf').addEventListener('click',async e=>{const b=e.target.closest('[data-vc]');if(!b)return;
+  if(b.dataset.vc==='ver'){b.disabled=true;await abreConvite($('#cvCod').value);b.disabled=false;return}
+  if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Toque de novo para encerrar';vcMsg('As fichas ficam com você. O professor deixa de ver seus treinos.');return}
+  b.disabled=true;try{await PX.encerrar(st.vinc.id);await alunoSync()}catch(err){b.disabled=false;vcMsg(apErro(err))}});
+$('#meuProf').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='cvCod'){e.target.blur();abreConvite(e.target.value)}});
+$('#meuProf').addEventListener('change',async e=>{if(e.target.id!=='vcVer')return;const ver=e.target.checked;e.target.disabled=true;try{await PX.partilha(ver);st.vinc.ver=ver;st.vinc.env=[];saveLocal();await alunoSync();vcMsg(ver?'Seu professor já pode ver os treinos.':'Pronto. Os treinos enviados foram apagados.')}catch(err){e.target.checked=!ver;e.target.disabled=false;vcMsg(apErro(err))}});
+
+/* ---------- professor: convites, fichas e acompanhamento ---------- */
+let pV=null,pRes={},pMsg='',pAb=null,pFi=null,pTr=null,pEd=null,pHora=0;
+function apZera(){pV=null;pRes={};pMsg='';pAb=pFi=pTr=pEd=null;pHora=0}
+const diasDe=t=>{const d=new Date(t),h=new Date();d.setHours(0,0,0,0);h.setHours(0,0,0,0);const n=Math.round((h-d)/864e5);return n<=0?'hoje':n===1?'ontem':`há ${n} dias`};
+async function profLoad(){if(!ehProf()||!pronto())return;pHora=Date.now();
+  try{const[v,r]=await Promise.all([PX.vinculos(),PX.resumo()]);pV=v.filter(x=>x.professor===PX.eu());pRes={};r.forEach(x=>{const o=pRes[x.vinculo]=pRes[x.vinculo]||{n:0,u:x.inicio};o.n++});pMsg=''}
+  catch(e){pMsg=apErro(e)}if(!pEd)renderAlunos()}
+async function abreAluno(id){pAb=id;pFi=pTr=pEd=null;renderAlunos();scrollTo(0,0);const v=pV.find(x=>x.id===id);if(!v?.aluno)return;
+  try{const[f,t]=await Promise.all([PX.fichas(id),v.ver_treinos?PX.treinos(id):[]]);if(pAb!==id)return;pFi=f;pTr=t;pMsg=''}catch(e){pMsg=apErro(e);pFi=pFi||[];pTr=pTr||[]}if(!pEd)renderAlunos()}
+const linkConv=v=>location.origin+location.pathname+'?convite='+v.codigo;
+const textoConv=v=>`Oi, ${v.nome_aluno}! Aqui é ${v.nome_professor}. Abra o Recompõe por este link para receber suas fichas: ${linkConv(v)}\nSe pedir, o código é ${fmtCod(v.codigo)}. Vale por 7 dias.`;
+const cartaoConv=v=>Date.parse(v.expira_em)<Date.now()?`<p>Este convite venceu. Cancele e crie outro.</p>`:`<p class="mut sm" style="margin:0">Código do convite</p><div class="cod">${esc(fmtCod(v.codigo))}</div><p class="mut sm">Vale até ${dt(v.expira_em)}. Só quem tiver o link ou o código consegue aceitar.</p><a class="btn pri wide" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(textoConv(v))}">Enviar pelo WhatsApp</a><button class="ghost wide" data-al="copia" data-id="${v.id}">Copiar mensagem</button>`;
+function renderAlunos(){const box=$('#alu'),nl=document.querySelector('nav a[data-v=alunos]');nl.hidden=!ehProf();nl.parentElement.classList.toggle('six',ehProf());if(!ehProf()){box.innerHTML='';return}
+  if(pEd)return renderEd();const v=pAb&&pV?.find(x=>x.id===pAb);if(v)return renderAluno(v);pAb=null;
+  const on=(pV||[]).filter(x=>x.aluno).sort((a,b)=>(pRes[a.id]?.u||'').localeCompare(pRes[b.id]?.u||'')),off=(pV||[]).filter(x=>!x.aluno);
+  box.innerHTML=`<div class="shead"><h1>Alunos</h1>${pV?.length?'<button class="pri" data-al="novo">+ Convidar</button>':''}</div>${pMsg?`<p class="msg" role="alert">${esc(pMsg)}</p>`:''}
+   ${!pronto()?'<p class="mut">Entre na sua conta para ver seus alunos.</p>':!pV?(pMsg?'<button class="ghost" data-al="tenta">Tentar de novo</button>':'<p class="mut">Carregando…</p>'):!pV.length?`<div class="slab"><h2>Convide seu primeiro aluno</h2><p>Ele aceita pelo celular e recebe suas fichas no app.</p><button class="ink wide" data-al="novo">Criar convite</button></div>`
+   :`<div class="alist">${on.map(x=>{const r=pRes[x.id];return`<button type="button" data-al="abre" data-id="${x.id}"><span><b>${esc(x.nome_aluno)}</b><small>${x.ver_treinos?r?`Treinou ${diasDe(r.u)}`:'Sem treino nas últimas 4 semanas':'Não mostra os treinos'}</small></span>${x.ver_treinos?`<span class="an"><b>${r?.n||0}</b><small>em 4 sem.</small></span>`:''}</button>`}).join('')}</div>
+   ${off.length?`<h2 class="apt">Convites enviados</h2><div class="alist">${off.map(x=>`<button type="button" data-al="abre" data-id="${x.id}"><span><b>${esc(x.nome_aluno)}</b><small>${Date.parse(x.expira_em)<Date.now()?'Vencido':'Aguardando aceitar'}</small></span></button>`).join('')}</div>`:''}`}`}
+function progresso(T){const P={};T.slice().reverse().forEach(t=>(Array.isArray(t.dados?.ex)?t.dados.ex:[]).forEach(e=>{const k=Math.max(0,...(Array.isArray(e.s)?e.s:[]).filter(x=>x[2]!=='W').map(x=>+x[0]||0));if(k>0&&e.g!=='Cardio')(P[txt(e.n,80)]=P[txt(e.n,80)]||[]).push(k)}));return Object.entries(P).filter(([,v])=>v.length>1).sort((a,b)=>b[1].length-a[1].length).slice(0,6)}
+function renderAluno(v){const box=$('#alu'),volta='<button class="ghost volta" data-al="volta">‹ Alunos</button>';
+  if(!v.aluno){box.innerHTML=`${volta}<h1>${esc(v.nome_aluno)}</h1><div class="card" style="margin-top:16px">${cartaoConv(v)}</div><button class="ghost dang wide" data-al="fim" data-id="${v.id}">Cancelar convite</button>`;return}
+  const T=pTr||[],pg=progresso(T);
+  box.innerHTML=`${volta}<h1>${esc(v.nome_aluno)}</h1><p class="mut">Com você desde ${dt(v.aceito_em)}</p>${pMsg?`<p class="msg" role="alert">${esc(pMsg)}</p>`:''}
+   <div class="shead" style="margin-top:22px"><h2>Fichas</h2><button class="pri" data-al="ficha">+ Ficha</button></div>
+   ${!pFi?'<p class="mut">Carregando…</p>':pFi.length?`<div class="flist">${pFi.map(f=>{const ex=limpaEx(f.exercicios),[a,b]=shortName(f.nome);return`<div class="trow"><div class="bm">${bodyFor(ex,64)}</div><div><h3>${esc(a)}</h3><p class="mut sm">${esc(b?b+', ':'')}${nEx(ex.length)}</p></div><button class="ghost" data-al="edita" data-id="${f.id}">Editar</button></div>`}).join('')}</div>`:'<p class="mut">Nenhuma ficha enviada. A primeira que você mandar já aparece no app do aluno.</p>'}
+   <h2 class="apt">Treinos</h2>${!v.ver_treinos?'<p class="mut">O aluno não liberou os treinos. Ele pode ligar em Ajustes, em "Mostrar meus treinos".</p>':!pTr?'<p class="mut">Carregando…</p>':!T.length?'<p class="mut">Nenhum treino desde que ele aceitou o convite.</p>'
+   :`${pg.length?`<div class="sparks">${pg.map(([n,k])=>{const p=(k[k.length-1]/k[0]-1)*100;return`<div class="spk"><div class="top"><b>${esc(n)}</b></div>${spark(k,p>=0?'var(--grn)':'var(--fat)')}<div class="val"><span><strong>${fk(k[k.length-1])}</strong> kg</span><span class="${p>=0?'up':'dn'}">${sg(p,0)}% em ${k.length} treinos</span></div></div>`}).join('')}</div>`:''}
+     ${T.map(t=>{const d=t.dados||{},ex=Array.isArray(d.ex)?d.ex:[],ss=ex.flatMap(e=>Array.isArray(e.s)?e.s:[]),pr=ss.filter(x=>x[3]).length;return`<details class="fold"><summary><span class="tl"><b>${esc(txt(d.n,80))}</b><small>${diasDe(t.inicio)}, ${pl(ss.length,'série','séries')}${d.f?', '+Math.max(1,Math.round((d.f-Date.parse(t.inicio))/6e4))+' min':''}${pr?`, ${pr} recorde${pr>1?'s':''}`:''}</small></span></summary>${ex.map(e=>`<p class="sm"><b>${esc(txt(e.n,80))}</b> <span class="mut">${(Array.isArray(e.s)?e.s:[]).map(x=>fk(+x[0]||0)+(e.g==='Cardio'?' km, ':' × ')+(+x[1]||0)+(e.g==='Cardio'?' min':'')).join('; ')}</span></p>`).join('')}</details>`}).join('')}`}
+   <button class="ghost dang wide" style="margin-top:28px" data-al="fim" data-id="${v.id}">Encerrar vínculo</button>`}
+/* editor da ficha do aluno */
+function renderEd(){const nome=pV.find(x=>x.id===pAb)?.nome_aluno||'';$('#alu').innerHTML=`<button class="ghost volta" data-al="descarta">‹ Cancelar</button><h1>${pEd.id?'Editar ficha':'Nova ficha'}</h1><p class="mut">Para ${esc(nome)}</p>
+  <div class="card" style="margin-top:14px"><label class="lb">Nome da ficha<input data-ed="nome" maxlength="80" value="${esc(pEd.nome)}"></label>
+  ${pEd.ex.length?`<div class="redit mut sm" style="border:0"><span>Exercício</span><span>Séries</span><span>Reps</span><span>Desc. (s)</span><span></span></div>`:'<p class="mut">Adicione o primeiro exercício.</p>'}
+  ${pEd.ex.map((e,i)=>`<div class="redit" data-i="${i}"><span class="nm">${esc(e.n)}</span><input data-ed="sets" inputmode="numeric" aria-label="Séries" value="${esc(e.sets)}"><input data-ed="reps" aria-label="Repetições" maxlength="12" value="${esc(e.reps)}"><input data-ed="rest" inputmode="numeric" aria-label="Descanso em segundos" value="${esc(e.rest)}"><span class="ac"><button class="ghost" data-al="sobe" aria-label="Subir">↑</button><button class="ghost" data-al="desce" aria-label="Descer">↓</button><button class="ghost dang" data-al="tira" aria-label="Remover">✕</button></span></div>`).join('')}
+  <button class="ghost wide" data-al="ex">+ Exercício</button></div>
+  <button class="pri wide" data-al="manda">${pEd.id?'Salvar e atualizar no app do aluno':'Enviar ao aluno'}</button>${pEd.id?'<button class="ghost dang wide" data-al="apaga">Apagar ficha</button>':''}<p class="msg" id="edMsg" role="alert"></p>`}
+const comG=ex=>limpaEx(ex.map(e=>({...e,g:groupOf(e.n)})));
+function escolheFicha(){const R=routines();openModal(`<h3>Nova ficha</h3><div class="pick"><button data-nf="zero"><span>Começar do zero</span></button>${R.map(r=>`<button data-nf="r" data-id="${esc(r.id)}"><span>${esc(r.name)}</span><span class="mut sm">minha ficha</span></button>`).join('')}${PRE.flatMap(p=>p.d.map((d,i)=>`<button data-nf="m" data-k="${p.k}" data-i="${i}"><span>${esc(d[0]+': '+d[1])}</span><span class="mut sm">modelo ${p.k}</span></button>`)).join('')}</div><button class="ghost wide" data-x="close">Cancelar</button>`)}
+$('#mbox').addEventListener('click',e=>{const b=e.target.closest('[data-nf]');if(!b)return;const k=b.dataset.nf;
+  if(k==='zero')pEd={nome:'Treino '+String.fromCharCode(65+Math.min(25,pFi?.length||0)),ex:[]};
+  if(k==='r'){const r=routines().find(x=>x.id===b.dataset.id);if(!r)return;pEd={nome:r.name,ex:comG(r.ex)}}
+  if(k==='m'){const d=PRE.find(x=>x.k===b.dataset.k).d[+b.dataset.i];pEd={nome:`Treino ${d[0]} · ${d[1]}`,ex:comG(d[2].map(([n,sets,reps,rest])=>({n,sets,reps,rest})))}}
+  closeModal();renderAlunos();scrollTo(0,0)});
+function convidar(){openModal(`<h3>Convidar aluno</h3><form id="cvNovo"><label class="lb">Nome do aluno<input name="aluno" required maxlength="60" autocomplete="off"></label><label class="lb">Seu nome, como ele vai ver<input name="eu" required maxlength="60" autocomplete="name" value="${esc(st.meuNome||'')}"></label><button class="pri wide" type="submit">Criar convite</button><button class="ghost wide" type="button" data-x="close">Cancelar</button><p class="msg" role="alert"></p></form>`)}
+$('#mbox').addEventListener('submit',async e=>{const fm=e.target;if(fm.id!=='cvNovo')return;e.preventDefault();const eu=txt(fm.eu.value,60),al=txt(fm.aluno.value,60),b=fm.querySelector('[type=submit]');if(!eu||!al)return;b.disabled=true;
+  try{const v=await PX.convidar(eu,al);st.meuNome=eu;saveLocal();closeModal();await profLoad();abreAluno(v.id)}catch(err){b.disabled=false;fm.querySelector('.msg').textContent=apErro(err)}});
+$('#alu').addEventListener('input',e=>{const k=e.target.dataset.ed;if(!k||!pEd)return;if(k==='nome')pEd.nome=e.target.value;else pEd.ex[+e.target.closest('.redit').dataset.i][k]=e.target.value});
+$('#alu').addEventListener('click',async e=>{const b=e.target.closest('[data-al]');if(!b)return;const a=b.dataset.al,id=b.dataset.id,i=+b.closest('.redit')?.dataset.i,edMsg=t=>{const m=$('#edMsg');if(m)m.textContent=t};
+  if(a==='novo')return convidar();if(a==='tenta'){pMsg='';renderAlunos();return profLoad()}if(a==='abre')return abreAluno(id);
+  if(a==='volta'){pAb=null;pMsg='';renderAlunos();scrollTo(0,0);profLoad();return}
+  if(a==='copia'){const v=pV.find(x=>x.id===id);try{await navigator.clipboard.writeText(textoConv(v));b.textContent='Mensagem copiada'}catch(_){openModal(`<h3>Copie a mensagem</h3><textarea readonly>${esc(textoConv(v))}</textarea><button class="pri wide" data-x="close">Fechar</button>`)}return}
+  if(a==='ficha')return escolheFicha();
+  if(a==='edita'){const f=pFi.find(x=>x.id===id);pEd={id,nome:f.nome,ex:limpaEx(f.exercicios)};renderAlunos();scrollTo(0,0);return}
+  if(a==='descarta'){pEd=null;renderAlunos();return}
+  if(a==='ex')return openPicker(n=>{pEd.ex.push({n,g:groupOf(n),sets:3,reps:'8-12',rest:cardio(n)?0:90});renderAlunos()});
+  if(a==='tira'){pEd.ex.splice(i,1);renderAlunos();return}
+  if(a==='sobe'||a==='desce'){const j=i+(a==='sobe'?-1:1);if(pEd.ex[j]){[pEd.ex[i],pEd.ex[j]]=[pEd.ex[j],pEd.ex[i]];renderAlunos()}return}
+  if(a==='manda'){const nome=txt(pEd.nome,80),ex=limpaEx(pEd.ex);if(!nome)return edMsg('Dê um nome à ficha.');if(!ex.length)return edMsg('Adicione pelo menos um exercício.');b.disabled=true;
+    try{await PX.enviarFicha(pEd.id?{id:pEd.id,nome,exercicios:ex}:{vinculo:pAb,nome,exercicios:ex,ordem:pFi?.length||0});pEd=null;await abreAluno(pAb)}catch(err){b.disabled=false;edMsg(apErro(err))}return}
+  if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent=a==='apaga'?'Toque de novo: a ficha sai do app do aluno':'Toque de novo para confirmar';return}
+  b.disabled=true;try{if(a==='apaga'){await PX.apagarFicha(pEd.id);pEd=null;await abreAluno(pAb)}if(a==='fim'){await PX.encerrar(id);pAb=null;await profLoad();scrollTo(0,0)}}catch(err){b.disabled=false;b.textContent=apErro(err)}});
+
+/* convite por link: guarda o código, limpa o endereço e abre depois do login */
+try{const q=new URLSearchParams(location.search),c=q.get('convite');if(c&&/^[0-9a-z-]{10,12}$/i.test(c)){st.convite=c;saveLocal()}if(c){q.delete('convite');const r=q.toString();history.replaceState(null,'',location.pathname+(r?'?'+r:'')+location.hash)}}catch(e){}
+async function apStart(){if(!pronto())return;if(ehProf()){renderAlunos();profLoad()}await alunoSync();
+  if(st.convite&&!st.vinc&&!ehProf()&&!needGate()){const c=st.convite;delete st.convite;saveLocal();go('conta');abreConvite(c)}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden||!pronto())return;alunoSync();if(ehProf()&&!pEd&&Date.now()-pHora>20000){profLoad();if(pAb)abreAluno(pAb)}});
+addEventListener('online',()=>{alunoSync();profLoad()});
+if(window.RECOMPOE_PX)setTimeout(apStart,0);
 
 /* instalação (PWA) */
 try{if('serviceWorker' in navigator&&location.protocol==='https:'){const had=!!navigator.serviceWorker.controller;let reloaded=false;
