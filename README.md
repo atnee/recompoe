@@ -29,4 +29,4 @@ Toque em *Diário > Lembretes de água > Testar lembrete* e autorize as notifica
 
 ## Levar os dados para outro aparelho
 
-*Conta > Backup em texto*: copie o texto num aparelho e cole no outro.
+*Ajustes > Backup em texto*: copie o texto num aparelho e cole no outro.
